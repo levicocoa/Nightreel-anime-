@@ -62,6 +62,13 @@ Swift 5 language mode, deployment target iOS 15.0.
 Bridge methods: `configure`, `selectTab`, `setChrome`, `setStyle`, `setBadge`, `haptic`.
 Events: `tabSelected`, `buttonTapped`, `layoutChanged`.
 
+The chrome is hidden until the page answers `configure` with `native: true`, so
+the web dock and the native bar can never both be visible. The tab bar renders
+only in `main` mode — on the detail page it hides completely and the native
+close/share capsules take over, because detail is a full-screen article with its
+own pinned Play bar. iOS 26 scroll-edge effects on the WKWebView are both
+disabled: on Xcode 27 they paint over web content regardless of the page.
+
 Everything modern sits behind `if #available(iOS 26.0, *)`; older iOS gets a
 `systemUltraThinMaterialDark` fallback, and the web app keeps its CSS glass dock
 (`body.ios-glass` hides the duplicate web chrome only when the native plugin reports
@@ -142,6 +149,10 @@ for every step and produces a byte-identical project.
 * Single `play()` call, `vd.muted` reset each load, "Tap to Unmute" pill when iOS forces
   autoplay-muted, 15 s startup watchdog, hls.js network/media fatal recovery.
 * `pickQuality()` does real ABR when `S.quality === "auto"`.
+* **Native playback only** — the embed mirrors (vidfast/vidqueen/vidsrc) and the
+  `#emb` iframe are gone. An embed iframe was what escaped into the fullscreen
+  player; now playback always starts inline and the fullscreen button is the only
+  way into fullscreen.
 * Gear menu lists every direct server plus every embed mirror, quality, subtitles,
   Fit/Fill aspect and speed.
 

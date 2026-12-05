@@ -66,13 +66,16 @@ svg{display:block}
   opacity:1;transition:opacity .75s var(--ease),visibility .75s;
 }
 .splash.out{opacity:0;visibility:hidden;pointer-events:none}
-.sp-in{display:flex;gap:.28em;font:800 clamp(1.8rem,7vw,2.8rem) var(--f);letter-spacing:-.045em;transition:opacity .55s var(--ease),transform .65s var(--ease)}
+.sp-in{display:flex;gap:.28em;font:800 clamp(2.4rem,10vw,3.8rem) var(--f);letter-spacing:-.05em;transition:opacity .7s var(--ease),transform .9s var(--ease)}
 .splash.out .sp-in{opacity:0;transform:scale(.96)}
-.sp-in b{animation:wm .8s var(--ease) .1s backwards}.sp-in em{font-weight:500;animation:wm .8s var(--ease) .25s backwards}
-@keyframes wm{from{opacity:0;transform:translateY(12px)}}
+.sp-in b{animation:wm 1.1s var(--ease) .15s backwards}.sp-in em{font-weight:500;animation:wm 1.1s var(--ease) .42s backwards}
+@keyframes wm{from{opacity:0;transform:translateY(18px)}}
 body:not(.go) #top,body:not(.go) #tabs{opacity:0}
 body:not(.go) .hero-c>*{opacity:0}
 body:not(.go) .track .pc,body:not(.go) .track .lc{opacity:0;animation:none}
+/* Softer, longer reveal so the splash hands off instead of snapping. */
+body.go .hero-c>*{animation:heroIn 1s var(--ease) backwards}
+body.go .track .pc,body.go .track .lc{animation:fade .7s var(--ease) backwards}
 #top{transition:opacity .8s var(--ease) .15s,background .3s}#tabs{transition:opacity .8s var(--ease) .45s}
 body.dealing .hero-c>*{animation:heroIn .9s var(--ease) .2s backwards}
 body.dealing .hero-c>:nth-child(2){animation-delay:.3s}body.dealing .hero-c>:nth-child(3){animation-delay:.4s}body.dealing .hero-c>:nth-child(4){animation-delay:.5s}body.dealing .hero-c>:nth-child(5){animation-delay:.6s}
@@ -187,7 +190,7 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 .ep .li{flex:0 0 40%;max-width:200px}.ep .pl-i{position:absolute;inset:0;display:grid;place-items:center}.ep .pl-i i{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center}
 .dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.8);padding:2px 6px;font-weight:500;font-size:.8rem;border-radius:2px}
 .ep b{display:block;font-weight:600;font-size:.96rem;line-height:1.3;margin-bottom:8px}.ep span{color:var(--mut);font-size:.82rem}
-.dbar{position:fixed;inset:auto 0 0;z-index:4;display:flex;gap:10px;padding:32px 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(transparent,#000 50%)}
+.dbar{position:fixed;inset:auto 0 0;z-index:4;display:flex;gap:10px;padding:34px 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(transparent,#000 46%,#000)}
 .dgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;padding:10px 16px;text-align:left}.dgrid .pc{width:100%;flex:none}@media(min-width:640px){.dgrid{grid-template-columns:repeat(4,1fr)}}
 
 /* =========================================================
@@ -329,8 +332,6 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 /* ---------- player ---------- */
 .pl{position:fixed;inset:0;z-index:90;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fade .35s}
 .pl video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:1}.pl:not(.real) video{display:none}
-.pl.embed .pmid,.pl.embed .pbot,.pl.embed video,.pl.embed .zones,.pl.embed .pscene,.pl.embed .next-up{display:none!important}
-.pl.embed #emb{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:1}
 #emb{display:none}
 .pscene{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:brightness(.45);animation:pan 40s ease-in-out infinite alternate}.pl.real .pscene{display:none}.pl.paused .pscene{animation-play-state:paused}@keyframes pan{from{transform:scale(1)}to{transform:scale(1.12) translateX(2%)}}
 .zones{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:1fr 1.2fr 1fr}
@@ -386,7 +387,7 @@ body.ios-glass #dshare{display:none!important}
 body.ios-glass{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 body.ios-glass.pb-native{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--nr-tabbar, 74px))}
 body.ios-glass #top{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
-body.ios-glass #dbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 130px)}
+body.ios-glass #dbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}
 body.ios-glass .d-bar{visibility:hidden}
 
 /* --- tab bar / lens: instant first paint, no 0-width slide --- */
@@ -405,12 +406,12 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 .genre-pills button.on{background:var(--o);border-color:var(--o);color:#000}
 
 /* --- Top 10 row --- */
-.top10 .track{gap:2px;padding-left:8px;align-items:flex-end}
-.top10 .pc{flex:0 0 clamp(140px,40vw,180px)}
+.top10 .track{gap:14px;padding-left:26px;align-items:flex-end}
+.top10 .pc{flex:0 0 clamp(128px,36vw,164px)}
 .top10 .rank{
-  position:absolute;left:-6px;bottom:-6px;z-index:2;
-  font:800 clamp(2.6rem,9vw,4rem)/.8 var(--f);letter-spacing:-.08em;
-  color:#000;-webkit-text-stroke:2.5px rgba(255,255,255,.85);
+  position:absolute;left:-2px;bottom:-8px;z-index:2;
+  font:800 clamp(2.2rem,7.5vw,3.2rem)/.8 var(--f);letter-spacing:-.08em;
+  color:#000;-webkit-text-stroke:2px rgba(255,255,255,.85);
   text-shadow:0 4px 18px rgba(0,0,0,.9);pointer-events:none;
 }
 .top10 .pi{overflow:visible}
@@ -505,22 +506,23 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
     done = true;
     /* `go` reveals #top/.hero-c and only ever left on the splash's own timer,
        so a slow or hung hero could keep the whole UI at opacity 0. */
-    document.body.classList.add("go", "dealing");
-    setTimeout(function () { document.body.classList.remove("dealing"); }, 2600);
+    document.body.classList.add("go");
     sp.classList.add("out");
     setTimeout(function () { sp.remove(); }, 600);
   }
+  var MIN_INTRO = 1900;
   function finish() {
+    /* Hold the wordmark long enough to actually read it before fading out. */
     var elapsed = Date.now() - t0;
-    setTimeout(go, Math.max(0, 600 - elapsed));
+    setTimeout(go, Math.max(0, MIN_INTRO - elapsed));
   }
   window.__nrReady = finish;
   /* hard ceiling so a dead network can never trap the user on the splash */
-  setTimeout(go, 2400);
+  setTimeout(go, 3400);
   /* Independent of the splash: `body.go` is what reveals the header, the hero
      copy and the rows, and it used to be set only from `go()`. A third-party
      failure in here could leave the whole UI at opacity 0. */
-  setTimeout(function () { document.body.classList.add("go"); }, 2600);
+  setTimeout(function () { document.body.classList.add("go"); }, 3600);
   try {
     if (sessionStorage.getItem("nra:intro")) {
       /* returning visitor: still fade in nicely but do not wait for images */
@@ -567,8 +569,7 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 <div class="ss" id="ss" hidden><div class="sin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a0a0a0" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search anime" aria-label="Search anime" autocomplete="off" enterkeyhint="search"><button type="button" id="sx">Cancel</button></div><div class="sres" id="sr"></div></div>
 
 <div class="pl" id="pl" hidden>
-  <video id="vd" playsinline></video>
-  <iframe id="emb" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
+  <video id="vd" playsinline webkit-playsinline preload="metadata" x-webkit-airplay="deny"></video>
   <div class="pscene" id="psc"></div>
   <div class="zones" id="zones">
     <div id="zl" style="position:relative"><div class="ripple" id="rl" style="left:30%">-10</div></div>
@@ -652,7 +653,7 @@ function timeoutSignal(ms) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const TODAY = new Date().toISOString().slice(0, 10), D30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+const TODAY = new Date().toISOString().slice(0, 10), D30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), D90 = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10), D365 = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
 const AQ = "&with_original_language=ja&with_genres=16&without_genres=10762";
 const MODERN_AQ = AQ + `&first_air_date.gte=2019-01-01&first_air_date.lte=${TODAY}&vote_count.gte=80`;
 
@@ -737,7 +738,7 @@ function streamCacheKey(i, ep) {
    • Dual episode-number fallback: canonical TMDB season/episode first, then the
      *display* season/episode (anime episode groups / absolute numbering often
      expect the latter). First non-empty answer wins and is cached.
-   • An inline "Use Embed" escape hatch shows in the player while retrying so the
+   • An inline retry shows in the player while streams are being retried so a
      user is never stuck on a spinner. */
 const STREAM_ATTEMPTS = 6;
 const STREAM_BACKOFF = [1200, 1800, 2600, 3400, 4200, 5000];
@@ -810,13 +811,8 @@ function streamMsgRetry(attempt, total, aliasPass) {
   const box = $("pmsg");
   if (!box) return;
   box._retryUI = true;
-  box.innerHTML = `<span>${aliasPass ? "Trying alternate episode numbering" : "Waking stream server"} · attempt ${attempt}/${total}…</span>
-    <div style="margin-top:10px;display:flex;gap:8px;justify-content:center">
-      <button type="button" id="pretry-embed" style="background:var(--o);color:#000;font-weight:700;padding:6px 16px;border-radius:6px">Use Embed</button>
-    </div>`;
+  box.innerHTML = `<span>${aliasPass ? "Trying alternate episode numbering" : "Waking stream server"} · attempt ${attempt}/${total}…</span>`;
   box.hidden = false;
-  const b = $("pretry-embed");
-  if (b) b.onclick = () => { box.hidden = true; box._retryUI = false; if (pitem) launchEmbedManual(pitem, pep); };
 }
 
 function prefetchStreams(i, ep) {
@@ -995,12 +991,6 @@ async function fetchExternalSubs(i, ep) {
   } catch { return []; }
 }
 
-function embedUrl(i, ep) {
-  const id = i.id;
-  return ep
-    ? [`https://vidfast.vc/embed/tv/${id}/${ep.s}/${ep.n}`, `https://vidqueen.st/embed/tv/${id}/${ep.s}/${ep.n}`, `https://vidsrc.to/embed/tv/${id}/${ep.s}/${ep.n}`]
-    : [`https://vidfast.vc/embed/movie/${id}`, `https://vidqueen.st/embed/movie/${id}`, `https://vidsrc.to/embed/movie/${id}`];
-}
 
 /* ================= list + history ================= */
 let MY = LS.get("list", []);
@@ -1067,7 +1057,8 @@ function row(parent, title, load, cls = "pc", opts = {}) {
     io.disconnect();
     s.classList.add("on");
     try {
-      const items = await load();
+      let items = await load();
+      if (opts.limit) items = items.slice(0, opts.limit);
       if (!items || !items.length) { tr.innerHTML = '<p class="err">Nothing here yet.</p>'; return; }
       const nodes = items.map((i, n) => {
         if (cls === "lc") return lcard(i, Math.min(n, 10), i.sub, i.open);
@@ -1979,6 +1970,12 @@ function renderSettings() {
             ${[["auto", "Auto"], ["1080", "1080p"], ["720", "720p"], ["480", "480p"]].map(([a, b]) => `<option value="${a}" ${a === S.quality ? "selected" : ""}>${b}</option>`).join("")}
           </select>
         </div>
+        <div class="srow">
+          <span>Episode numbering<small>How multi-season anime are split</small></span>
+          <select data-k="seasonMode">
+            ${[["auto", "Auto (smart)"], ["arcs", "Story arcs"], ["tmdb", "TMDB default"]].map(([a, b]) => `<option value="${a}" ${a === S.seasonMode ? "selected" : ""}>${b}</option>`).join("")}
+          </select>
+        </div>
       </div>
     </div>
 
@@ -2039,7 +2036,7 @@ function renderSettings() {
       </div>
     </div>
 
-    <div class="set-sec" id="glass-sec">
+    <div class="set-sec" id="glass-sec" ${!(window.NRGlass && NRGlass.state.native) ? 'hidden' : ''}>
       <h4>Native iOS Glass</h4>
       <div class="sgrp">
         <div class="srow">
@@ -2048,12 +2045,6 @@ function renderSettings() {
             <button type="button" data-val="regular" class="${S.glassStyle !== "clear" ? "on" : ""}">Regular</button>
             <button type="button" data-val="clear" class="${S.glassStyle === "clear" ? "on" : ""}">Clear</button>
           </div>
-        </div>
-        <div class="srow">
-          <span>Episode numbering<small>How multi-season anime are split</small></span>
-          <select data-k="seasonMode">
-            ${[["auto", "Auto (smart)"], ["arcs", "Story arcs"], ["tmdb", "TMDB default"]].map(([a, b]) => `<option value="${a}" ${a === S.seasonMode ? "selected" : ""}>${b}</option>`).join("")}
-          </select>
         </div>
       </div>
     </div>
@@ -2183,7 +2174,7 @@ sr.onclick = e => { const h = e.target.closest(".hit"), c = e.target.closest("[d
 $("sb").onclick = openSearch; $("sx").onclick = closeSearch;
 addEventListener("keydown", e => { if (e.key === "/" && ss.hidden && $("pl").hidden && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); } });
 
-/* ================= player (Direct HLS/MP4 + OpenSubtitles + Embed fallback) ================= */
+/* ================= player (native HLS/MP4 + OpenSubtitles) ================= */
 const vd = $("vd"), pl = $("pl");
 let hls = null, real = false, playing = false, t = 0, dur = 1440, pitem = null, pep = null;
 let last = 0, raf = 0, idleT = 0, scrubbing = false, embedMode = false;
@@ -2450,8 +2441,7 @@ async function player(i, ep, custom, fresh) {
   $("psc").style.backgroundImage = `url(${IMG}w1280${i.backdrop_path || i.poster_path})`;
 
   pl.hidden = false;
-  pl.classList.remove("idle", "scrub", "real", "embed");
-  $("emb").hidden = true; $("emb").removeAttribute("src");
+  pl.classList.remove("idle", "scrub", "real");
   $("pmenu").hidden = true; $("pmsg").hidden = true; $("pnext").hidden = true; $("pprev").hidden = true; $("next-up").hidden = true;
   $("pbuf").style.width = "0";
   killVideo();
@@ -2503,15 +2493,14 @@ async function player(i, ep, custom, fresh) {
   }
 }
 
-/* Error screen with a real Retry (clears the cache and refetches) + Embed. */
+/* Error screen with a real Retry (clears the cache and refetches). */
 function streamErrorScreen(text) {
   const box = $("pmsg");
   box._retryUI = true;
   box.innerHTML = `<div><b style="display:block;margin-bottom:4px">${esc(text || "No direct stream found")}</b>
       <span style="color:var(--mut);font-size:.8rem">The stream host may be cold-starting.</span></div>
     <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <button type="button" id="pretry" style="background:var(--o);color:#000;font-weight:700;padding:7px 18px;border-radius:8px">Retry</button>
-      <button type="button" id="pretry-embed" style="background:#20202a;color:#fff;font-weight:700;padding:7px 18px;border-radius:8px">Use Embed</button>
+      <button type="button" id="pretry" style="background:var(--o);color:#000;font-weight:700;padding:7px 18px;border-radius:8px">Try again</button>
     </div>`;
   box.hidden = false;
   if ($("pretry")) $("pretry").onclick = () => {
@@ -2521,28 +2510,6 @@ function streamErrorScreen(text) {
     box.hidden = true;
     player(pitem, pep, null, true);
   };
-  if ($("pretry-embed")) $("pretry-embed").onclick = () => {
-    box.hidden = true;
-    if (pitem) launchEmbedManual(pitem, pep);
-  };
-}
-
-function launchEmbedManual(i, ep, mirror = 0) {
-  clearTimeout(serverWatchdog);
-  clearTimeout(stallT);
-  embedMode = true; real = false; killVideo();
-  const urls = embedUrl(i, ep);
-  pl.classList.remove("real", "wait", "dir-err");
-  pl.classList.add("embed");
-  $("emb").hidden = false;
-  let idx = Math.max(0, Math.min(mirror, urls.length - 1));
-  $("emb").src = urls[idx];
-  $("pmsg").hidden = true;
-  $("pmsg")._retryUI = false;
-  $("emb").onerror = () => { idx++; if (idx < urls.length) $("emb").src = urls[idx]; };
-  paintPlay(false);
-  buildMenu();
-  wake();
 }
 
 async function tryStreamAt(idx, ratio = 0, resumeSec = 0) {
@@ -2551,7 +2518,6 @@ async function tryStreamAt(idx, ratio = 0, resumeSec = 0) {
   if (!src) { fail(); return; }
   embedMode = false;
   pl.classList.remove("dir-err");
-  $("emb").removeAttribute("src"); $("emb").hidden = true;
   streamIdx = idx;
 
   // Probe only the cheap top candidates; unverified (0) entries go straight to
@@ -2565,14 +2531,13 @@ async function tryStreamAt(idx, ratio = 0, resumeSec = 0) {
   const enriched = { ...src, subs: [...(src.subs || []), ...extSubs] };
   real = true;
   pl.classList.add("real");
-  pl.classList.remove("embed");
   wait(true);
   loadVideo(enriched, ratio, resumeSec);
 
   // 15s startup watchdog: no first frame → try the next candidate.
   clearTimeout(serverWatchdog);
   serverWatchdog = setTimeout(() => {
-    if (!pl.hidden && real && !embedMode && streamIdx === idx && vd.readyState < 2) {
+    if (!pl.hidden && real && streamIdx === idx && vd.readyState < 2) {
       fail("Server timed out");
     }
   }, 15000);
@@ -2597,7 +2562,7 @@ async function fail(m) {
     return;
   }
   real = false; killVideo();
-  pl.classList.remove("real", "embed", "wait");
+  pl.classList.remove("real", "wait");
   pl.classList.add("dir-err");
   // Pass 2 — the first fetch may have raced a cold Railway container. Refetch
   // (cache bust) once before giving up on direct streaming entirely.
@@ -2622,26 +2587,6 @@ async function fail(m) {
 }
 const custom_only = () => !!(streamQueue[0] && streamQueue.length === 1 && streamQueue[0]._custom);
 
-function killVideo() {
-  clearTimeout(serverWatchdog);
-  real = false; loadId++;
-  if (hls) { hls.destroy(); hls = null; }
-  vd.pause(); vd.removeAttribute("src"); vd.innerHTML = ""; vd.load();
-}
-
-function fail(m) {
-  clearTimeout(serverWatchdog);
-  if (pl.hidden) return;
-  if (streamQueue.length && streamIdx + 1 < streamQueue.length) {
-    if (failing) return;
-    failing = true; setTimeout(() => { failing = false; }, 350);
-    tryStreamAt(streamIdx + 1, currentResume);
-    return;
-  }
-  real = false; killVideo();
-  pl.classList.remove("real", "embed", "wait");
-  msg(m || "Direct streams unavailable. Tap Retry or open Settings (top right) for Embed Player.", 0, true);
-}
 
 function applySubs() {
   const tr = [...vd.textTracks];
@@ -2738,7 +2683,7 @@ function loadVideo(src, ratio, resumeSec = 0) {
   // If nothing renders within 15s at the DOM level, give up on this source.
   clearTimeout(stallT);
   stallT = setTimeout(() => {
-    if (myLoad === loadId && real && !embedMode && vd.readyState < 2) fail("Stream stalled");
+    if (myLoad === loadId && real && vd.readyState < 2) fail("Stream stalled");
   }, 15000);
 }
 
@@ -2828,10 +2773,9 @@ function closePlayer() {
   try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch {}
   save(); paintPlay(false); killVideo();
   activeBlobUrls.forEach(u => URL.revokeObjectURL(u));
-  activeBlobUrls = []; extSubs = []; streamQueue = []; nextEpInfo = null; embedMode = false;
-  $("emb").removeAttribute("src"); $("emb").hidden = true;
+  activeBlobUrls = []; extSubs = []; streamQueue = []; nextEpInfo = null; embedMode = false; userAskedFs = false;
   $("pnext").hidden = true; $("pprev").hidden = true; $("next-up").hidden = true;
-  pl.hidden = true; pl.classList.remove("real", "embed", "scrub");
+  pl.hidden = true; pl.classList.remove("real", "scrub");
   $("pmenu").hidden = true; $("pmsg").hidden = true;
   $("epdrawer").hidden = true;
   $("skip-intro").hidden = true;
@@ -2858,8 +2802,11 @@ $("ppip").onclick = async () => {
 };
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement || vd.webkitDisplayingFullscreen);
 const syncFs = () => { $("pfs").innerHTML = isFull() ? I.fsx : I.fs; }; syncFs();
+/* Only an explicit press of the fullscreen button may enter fullscreen. */
+let userAskedFs = false;
 $("pfs").onclick = async () => {
   try {
+    userAskedFs = !isFull();
     if (isFull()) {
       (document.exitFullscreen || document.webkitExitFullscreen || (() => vd.webkitExitFullscreen())).call(document);
       try { screen.orientation.unlock(); } catch {}
@@ -2875,9 +2822,18 @@ $("pfs").onclick = async () => {
 };
 document.addEventListener("fullscreenchange", syncFs);
 document.addEventListener("webkitfullscreenchange", syncFs);
+/* Playback starts inline. If WebKit escalates the video to its native
+   fullscreen player anyway, pull it straight back — pressing the fullscreen
+   button is the only thing that should ever enter fullscreen. */
+vd.addEventListener("webkitbeginfullscreen", () => {
+  if (!userAskedFs) {
+    try { vd.webkitExitFullscreen(); } catch {}
+  }
+  syncFs();
+});
+vd.addEventListener("webkitendfullscreen", syncFs);
 
-/* Player settings: server picker (all direct servers + all embed mirrors),
-   quality, subtitles, audio track, aspect, speed. */
+/* Player settings: server picker, quality, subtitles, audio track, aspect, speed. */
 function buildMenu() {
   if (!pitem) return;
   let h = "";
@@ -2887,15 +2843,9 @@ function buildMenu() {
     streamQueue.slice(0, 8).forEach((srv, k) => {
       const q = srv.maxHeight > 0 ? ` · ${srv.maxHeight}p` : "";
       const label = esc(srv.provider || "Server " + (k + 1)) + q;
-      h += `<button type="button" data-src="${k}" class="${!embedMode && streamIdx === k ? "on" : ""}"><span>${label}</span></button>`;
+      h += `<button type="button" data-src="${k}" class="${streamIdx === k ? "on" : ""}"><span>${label}</span></button>`;
     });
   }
-  h += "<h6>Embed players</h6>";
-  const ep = embedUrl(pitem, pep);
-  ["vidfast", "vidqueen", "vidsrc"].forEach((name, k) => {
-    const on = embedMode && $("emb").getAttribute("src") === ep[k];
-    h += `<button type="button" data-embed-i="${k}" class="${on ? "on" : ""}"><span>${name}</span></button>`;
-  });
 
   if (hls && hls.levels.length > 1) {
     const maxL = Math.max(...hls.levels.map(l => l.height || 0));
@@ -2923,16 +2873,8 @@ $("pmenu").onclick = e => {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
 
-  if (b.dataset.embed != null || b.dataset.embedI != null) {
-    $("pmenu").hidden = true;
-    if (pitem) launchEmbedManual(pitem, pep, +(b.dataset.embedI || 0));
-    return;
-  }
   if (b.dataset.src != null) {
     $("pmenu").hidden = true;
-    pl.classList.remove("embed");
-    $("emb").hidden = true; $("emb").removeAttribute("src");
-    embedMode = false;
     tryStreamAt(+b.dataset.src, dur > 0 ? t / dur : 0, 0);
     return;
   }
@@ -3028,9 +2970,13 @@ row(R, "Peak Anime on Nightreel", async () => {
   return res.filter(i => i && i.poster_path);
 }, "pc", { eager: true });
 
-row(R, "Top 10 This Week", disc("tv", AQ + `&first_air_date.gte=2018-01-01&first_air_date.lte=${TODAY}&vote_count.gte=200&sort_by=popularity.desc`), "pc", { eager: true, rank: true, cls: "top10" });
+row(R, "Top 10 This Week", disc("tv", AQ + `&first_air_date.gte=2016-01-01&first_air_date.lte=${TODAY}&vote_count.gte=100&sort_by=popularity.desc`), "pc", { eager: true, rank: true, cls: "top10", limit: 10 });
 
 row(R, "Trending Now", disc("tv", AQ + `&first_air_date.gte=2020-01-01&first_air_date.lte=${TODAY}&vote_count.gte=150&sort_by=popularity.desc`), "pc", { eager: true });
+
+/* Newly added / just aired — the freshest posters on the service. */
+row(R, "New on Nightreel", disc("tv", AQ + `&first_air_date.gte=${D90}&first_air_date.lte=${TODAY}&sort_by=first_air_date.desc`), "pc");
+row(R, "Popular Right Now", disc("tv", AQ + `&first_air_date.gte=${D365}&first_air_date.lte=${TODAY}&vote_count.gte=50&sort_by=popularity.desc`), "pc");
 
 /* "Because You Watched" — seeded from the most recent history entry. */
 function becauseRow() {

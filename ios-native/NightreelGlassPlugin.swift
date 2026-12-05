@@ -490,10 +490,13 @@ final class NightreelChromeView: UIView {
         let none = newMode == "none"
         let main = !detail && !none
 
-        // The tab bar participates in the scroll-edge effect, so it stays in the
-        // hierarchy; only its *visuals* + hit testing are toggled.
-        tabBar.alpha = none ? 0 : 1
-        tabBar.isUserInteractionEnabled = !none
+        // The tab bar hides on the detail page too. Detail is a full-screen
+        // article with its own close/share buttons and a pinned "Play Episode"
+        // bar at the bottom; leaving the tab bar up covered that bar and a
+        // quarter of the page.
+        let showTabBar = main
+        tabBar.alpha = showTabBar ? 1 : 0
+        tabBar.isUserInteractionEnabled = showTabBar
         searchButton.alpha = detail || none ? 0 : 1
         searchButton.isUserInteractionEnabled = main
         detailCloseButton.alpha = detail ? 1 : 0

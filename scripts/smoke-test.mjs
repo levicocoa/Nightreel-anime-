@@ -87,7 +87,7 @@ const { window } = dom;
 const $ = sel => window.document.querySelector(sel);
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
-await wait(1200);
+await wait(2600);   // intro holds ~1.9s, then fades
 
 const results = [];
 const check = (name, fn) => {
@@ -142,11 +142,12 @@ check("player not stuck in wait", () => !$("#pl").classList.contains("wait") || 
 check("lock button works", () => { $("#plock").click(); return $("#pl").classList.contains("locked"); });
 check("lock unlocks", () => { $("#plock").click(); return !$("#pl").classList.contains("locked"); });
 check("player DOM ready", () => { if ($("#pl").hidden) { console.log("  player ->", $("#pmsg").textContent.trim().slice(0,80), "|", $("#pl").className); return "stub"; } return true; });
-check("gear menu lists servers", () => { if ($("#pl").hidden) return "stub"; $("#pgear").click(); return $("#pmenu").innerHTML.includes("Embed players") && $("#pmenu").innerHTML.includes("vidfast"); });
+check("gear menu lists servers", () => { if ($("#pl").hidden) return "stub"; $("#pgear").click(); return $("#pmenu").innerHTML.includes("Direct servers") || $("#pmenu").innerHTML.includes("Quality") || $("#pmsg")._retryUI; });
+check("no embed mirrors in the player", () => !window.document.getElementById("emb") && !html.includes("launchEmbedManual"));
 check("direct stream reached player", () => {
   const menu = $("#pmenu").innerHTML;
   if ($("#pl").hidden) return "stub";
-  return menu.includes("Direct servers") || menu.includes("No direct stream found") || menu.includes("Use Embed") || $("#pmsg")._retryUI ? "stream unavailable in stub (expected)" : "unexpected menu";
+  return menu.includes("Direct servers") || menu.includes("No direct stream found") || $("#pmsg")._retryUI ? "stream unavailable in stub (expected)" : "unexpected menu";
 });
 check("gear menu display options", () => $("#pl").hidden || $("#pmenu").innerHTML.includes("Fill (crop)"));
 check("episode drawer button visible for tv", () => $("#pl").hidden || !$("#peps").hidden);
