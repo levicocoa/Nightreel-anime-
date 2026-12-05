@@ -1,1 +1,146 @@
-# Nightreel-anime-
+# Nightreel Anime — unsigned iOS app (Capacitor 8.6.3)
+
+A single-file web app (`www/index.html`, ~3k lines) wrapped in a Capacitor iOS shell
+and built as an **unsigned `.ipa`** by Codemagic on a free-tier `mac_mini_m2`.
+No Mac, no paid Apple Developer account.
+
+Web stack: TMDB v3 (catalogue), a Railway stream/proxy API (direct HLS/MP4),
+OpenSubtitles v3 (captions), embed mirrors (vidfast / vidqueen / vidsrc) and
+`hls.js@1.5.15`.
+
+## Repo layout
+
+```
+www/index.html          the whole app (CSS + HTML + JS in one file)
+capacitor.config.json   appId com.nightreel.anime, background #000000
+package.json            @capacitor/{core,ios,cli} pinned to 8.6.3
+codemagic.yaml          unsigned IPA workflow (mac_mini_m2, xcode: latest)
+ios-native/             Swift sources + 1024² app icon copied in after `cap sync`
+  MainViewController.swift
+  NightreelGlassPlugin.swift
+  AppIcon-1024.png
+scripts/ios-patch.py    idempotent post-sync patcher (run after every `cap sync`)
+scripts/smoke-test.mjs  jsdom smoke test of the web app (dev only)
+```
+
+`ios/`, `node_modules/`, `build/`, `Payload/`, `*.ipa` and `app-ipa.zip` are git-ignored —
+Capacitor regenerates `ios/` from scratch on every Codemagic run.
+
+## Codemagic
+
+Workflow id: **`ios-unsigned-ipa`** (workflow name "iOS Unsigned IPA").
+
+1. `npm install`
+2. `npx cap add ios`
+3. `npx cap sync ios`
+4. `python3 scripts/ios-patch.py`
+5. `xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphoneos -configuration Release`
+   with `CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO`
+6. `Payload/App.app` → `app.ipa`, plus `zip -q0 app-ipa.zip app.ipa`
+7. Artifacts: `*.ipa`, `app-ipa.zip`
+
+> **Must be verified on Codemagic / a device:** `xcodebuild` itself (no macOS in this
+> environment) and the on-device iOS 26+ Liquid Glass rendering.
+
+## Native Apple Liquid Glass (iOS 26+)
+
+`ios-native/NightreelGlassPlugin.swift` (`jsName = "NightreelGlass"`) is a
+`CAPPlugin + CAPBridgedPlugin` that adds, **outside the web view**:
+
+* an un-styled native `UITabBar` (system Liquid Glass material) pinned to
+  `leading`/`trailing`/`bottom` of the controller view, with a
+  `UIScrollEdgeElementContainerInteraction` (`edge = .bottom`,
+  `scrollView = webView.scrollView`) so content dissolves under the bar,
+* three interactive floating `UIGlassEffect` capsule buttons
+  (`cornerConfiguration = .capsule()`, `isInteractive = true`, `tintColor = nil`)
+  for search, detail-close and detail-share.
+
+Bridge methods: `configure`, `selectTab`, `setChrome`, `setStyle`, `setBadge`, `haptic`.
+Events: `tabSelected`, `buttonTapped`, `layoutChanged`.
+
+Everything modern sits behind `#if compiler(>=6.2)` + `if #available(iOS 26.0, *)`;
+older iOS gets a `systemUltraThinMaterialDark` fallback, and the web app keeps its CSS
+glass dock (`body.ios-glass` hides the duplicate web chrome only when the native
+plugin reports `native: true`).
+
+### Capacitor 8 gotcha the patch script handles
+
+`ios/App/App/SceneDelegate.swift` is generated with
+
+```swift
+window?.rootViewController = CAPBridgeViewController()
+```
+
+and **ignores `Main.storyboard`**. `scripts/ios-patch.py` therefore patches **both**:
+
+* `SceneDelegate.swift` → `MainViewController()`, `.dark`, black window, orange tint,
+  light status bar,
+* `Main.storyboard` → `customClass="MainViewController" customModule="App"`.
+
+It also replaces `LaunchScreen.storyboard` with solid `#000000` (no white flash),
+installs the opaque 8-bit sRGB `AppIcon-512@2x.png`, injects both Swift files into
+`project.pbxproj`, and sets the `Info.plist` keys (`UIUserInterfaceStyle=Dark`,
+`UIStatusBarStyle=UIStatusBarStyleLightContent`, `ITSAppUsesNonExemptEncryption=false`,
+`NSAllowsArbitraryLoadsInWebContent=true`, `UIBackgroundModes=["audio"]`).
+
+Run it twice any time to prove idempotency — the second run reports "already patched"
+for every step and produces a byte-identical project.
+
+## Web app feature notes
+
+**Startup / performance**
+* Seamless `#000000` splash that waits for hero slide 0 to decode (clamped 600–2400 ms)
+  instead of a fixed 1450 ms timer.
+* Hero art uses `w1280`/`w780` (never `original`) and non-active slides are created lazily;
+  the carousel is swipeable.
+* The first three home rows paint eagerly; later rows use a `450px` IntersectionObserver
+  root margin. Images handle both `onload` and already-`complete` sources, plus `onerror`.
+* `timeoutSignal(ms)` (AbortController) replaces `AbortSignal.timeout()` for iOS 15.
+
+**Detail page**
+* Rendered once from the list payload and then patched in place — no `#dbody` replacement,
+  no flash, no scroll jump.
+* `#dbm` shows the filled bookmark (was always the plus icon).
+* Trailer modal from TMDB `videos`, More Details drawer, watched `✓` toggle, Oldest/Newest
+  sort, `20`-episode chunk filter, dimmed unaired episodes.
+* Scroll lock is reference counted (`openOverlay`/`closeOverlay`), so closing Search or the
+  player while Detail is still open no longer unlocks the page.
+
+**Multi-season anime (e.g. Jujutsu Kaisen `95479`)**
+* Detail fetch appends `content_ratings,episode_groups,videos,recommendations,similar,keywords`.
+* Episode groups are scored (Production `6` / TV `7` / Story arc `5` preferred,
+  Absolute `2` penalised) and used when they reveal more seasons/arcs than TMDB defaults.
+* Freshly-aired canonical episodes missing from a group are appended.
+* Single-season shows with `>= 30` episodes and no usable group are split on `>= 90`-day
+  hiatus gaps in `air_date`.
+* Canonical `season_number` / `episode_number` are always preserved for stream requests;
+  the display numbering is registered as an alias and tried second.
+* Season picker bottom sheet with `Seasons` / `Story Arcs` / `TMDB Default`.
+
+**Streaming**
+* `fetchStreams`: 6 attempts, 1200→5000 ms backoff, 20 s per attempt, dual episode-number
+  fallback, inline "Use Embed" escape hatch, pass-2 uncached refetch before giving up.
+* `probeMaxHeight`: 6 s budget with `Range: bytes=0-2047`; unverified streams are **kept**
+  (slow cold-start proxies) rather than dropped.
+* Single `play()` call, `vd.muted` reset each load, "Tap to Unmute" pill when iOS forces
+  autoplay-muted, 15 s startup watchdog, hls.js network/media fatal recovery.
+* `pickQuality()` does real ABR when `S.quality === "auto"`.
+* Gear menu lists every direct server plus every embed mirror, quality, subtitles,
+  Fit/Fill aspect and speed.
+
+**Player**
+* Per-episode progress in `localStorage` (`nra:epprog`) — no more hardcoded 45%.
+* Skip Intro (+85 s), Prev/Next episode, Episodes drawer, touch lock, Fit/Fill, Next Up
+  countdown overlay (last 30 s).
+
+## Local checks
+
+```bash
+python3 -c "import re,subprocess,tempfile,os,pathlib; s=pathlib.Path('www/index.html').read_text(); [subprocess.run(['node','--check',(lambda f:(f.write(b),f.close(),f.name)[2])(tempfile.NamedTemporaryFile('w',suffix='.js',delete=False))],check=True) for b in re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', s, re.S)]"
+npm install --no-save jsdom js-yaml && node scripts/smoke-test.mjs
+npx --yes js-yaml codemagic.yaml
+npm install && npx cap add ios && npx cap sync ios
+python3 scripts/ios-patch.py && python3 scripts/ios-patch.py   # idempotency
+```
+
+Then delete `node_modules/`, `ios/` and `package-lock.json` before committing.

@@ -3,4 +3,10 @@ ios/
 build/
 Payload/
 *.ipa
+app-ipa.zip
+package-lock.json
 .DS_Store
+.DS_Store?
+._*
+*.log
+.capacitor/
