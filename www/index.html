@@ -68,7 +68,7 @@ svg{display:block}
 .splash.out{opacity:0;visibility:hidden;pointer-events:none}
 .sp-in{display:flex;gap:.28em;font:800 clamp(1.8rem,7vw,2.8rem) var(--f);letter-spacing:-.045em;transition:opacity .55s var(--ease),transform .65s var(--ease)}
 .splash.out .sp-in{opacity:0;transform:scale(.96)}
-.sp-in b{animation:wm .8s var(--ease) .1s backwards}.sp-in b+b{font-weight:500;animation-delay:.25s}
+.sp-in b{animation:wm .8s var(--ease) .1s backwards}.sp-in em{font-weight:500;animation:wm .8s var(--ease) .25s backwards}
 @keyframes wm{from{opacity:0;transform:translateY(12px)}}
 body:not(.go) #top,body:not(.go) #tabs{opacity:0}
 body:not(.go) .hero-c>*{opacity:0}
@@ -373,18 +373,10 @@ video::cue{
    PHASE 2 — native chrome, Crunchyroll polish & fixes
    ========================================================= */
 
-/* --- seamless black splash (never an orange flash) --- */
+/* --- black splash, text only: the wordmark, same as the header logo --- */
 .splash{background:#000;color:var(--o)}
 .splash.out{transition:opacity .55s var(--ease),visibility .55s}
-.sp-ring{
-  width:84px;height:84px;border-radius:50%;position:relative;
-  background:radial-gradient(circle at 50% 45%,rgba(244,117,33,.22),transparent 68%);
-  border:2px solid rgba(244,117,33,.35);
-  display:grid;place-items:center;
-  animation:pulse 1.6s var(--ease) infinite;
-}
-.sp-ring b{font:800 1.55rem/1 var(--f);letter-spacing:-.06em;color:var(--o)}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
+.sp-in em{font-style:normal;color:var(--o)}
 
 /* --- native iOS chrome takes over: hide the web duplicates --- */
 body.ios-glass #tabs,
@@ -500,7 +492,7 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 </style>
 </head>
 <body data-v="home">
-<div class="splash" id="splash" aria-hidden="true"><div class="sp-ring"><b>nr</b></div></div>
+<div class="splash" id="splash" aria-hidden="true"><div class="sp-in"><b>nightreel</b><em>anime</em></div></div>
 <script>
 /* Seamless #000 splash: waits for hero slide 0 to decode, clamped 600–2400ms.
    window.__nrReady() is called by the app; the fallbacks guarantee boot. */
@@ -511,6 +503,8 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
   function go() {
     if (done) return;
     done = true;
+    /* `go` reveals #top/.hero-c and only ever left on the splash's own timer,
+       so a slow or hung hero could keep the whole UI at opacity 0. */
     document.body.classList.add("go", "dealing");
     setTimeout(function () { document.body.classList.remove("dealing"); }, 2600);
     sp.classList.add("out");
@@ -523,6 +517,10 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
   window.__nrReady = finish;
   /* hard ceiling so a dead network can never trap the user on the splash */
   setTimeout(go, 2400);
+  /* Independent of the splash: `body.go` is what reveals the header, the hero
+     copy and the rows, and it used to be set only from `go()`. A third-party
+     failure in here could leave the whole UI at opacity 0. */
+  setTimeout(function () { document.body.classList.add("go"); }, 2600);
   try {
     if (sessionStorage.getItem("nra:intro")) {
       /* returning visitor: still fade in nicely but do not wait for images */
