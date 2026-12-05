@@ -36,8 +36,12 @@ Workflow id: **`ios-unsigned-ipa`** (workflow name "iOS Unsigned IPA").
 4. `python3 scripts/ios-patch.py`
 5. `xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphoneos -configuration Release`
    with `CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO`
+   (`2>&1 | tee xcodebuild.log` so a red build keeps its full log)
 6. `Payload/App.app` → `app.ipa`, plus `zip -q0 app-ipa.zip app.ipa`
-7. Artifacts: `*.ipa`, `app-ipa.zip`
+7. Artifacts: `*.ipa`, `app-ipa.zip`, `xcodebuild.log`
+
+Verified toolchain (Codemagic `xcode: latest`, 2026-12): **Xcode 27.2**, iPhoneOS 27.2 SDK,
+Swift 5 language mode, deployment target iOS 15.0.
 
 > **Must be verified on Codemagic / a device:** `xcodebuild` itself (no macOS in this
 > environment) and the on-device iOS 26+ Liquid Glass rendering.
@@ -51,17 +55,30 @@ Workflow id: **`ios-unsigned-ipa`** (workflow name "iOS Unsigned IPA").
   `leading`/`trailing`/`bottom` of the controller view, with a
   `UIScrollEdgeElementContainerInteraction` (`edge = .bottom`,
   `scrollView = webView.scrollView`) so content dissolves under the bar,
-* three interactive floating `UIGlassEffect` capsule buttons
-  (`cornerConfiguration = .capsule()`, `isInteractive = true`, `tintColor = nil`)
-  for search, detail-close and detail-share.
+* three interactive floating `UIGlassEffect` buttons (`isInteractive = true`)
+  for search, detail-close and detail-share — `UIGlassEffect` is capsule-shaped by
+  default, and the 46pt square containers make them perfect circles.
 
 Bridge methods: `configure`, `selectTab`, `setChrome`, `setStyle`, `setBadge`, `haptic`.
 Events: `tabSelected`, `buttonTapped`, `layoutChanged`.
 
-Everything modern sits behind `#if compiler(>=6.2)` + `if #available(iOS 26.0, *)`;
-older iOS gets a `systemUltraThinMaterialDark` fallback, and the web app keeps its CSS
-glass dock (`body.ios-glass` hides the duplicate web chrome only when the native
-plugin reports `native: true`).
+Everything modern sits behind `if #available(iOS 26.0, *)`; older iOS gets a
+`systemUltraThinMaterialDark` fallback, and the web app keeps its CSS glass dock
+(`body.ios-glass` hides the duplicate web chrome only when the native plugin reports
+`native: true`).
+
+### Three Capacitor 8 / Xcode 27 pitfalls encoded in the patched sources
+
+1. `CAPBridgeViewController.loadView()` is **`final`** — it cannot be overridden. It is
+   also the place where `view = webView`, the bridge is created and `capacitorDidLoad()`
+   fires, so `MainViewController` does its plugin registration and shell appearance in
+   `capacitorDidLoad()` and its container swap in `viewDidLoad()`.
+2. `CAPBridgedPlugin.jsName` is an **instance** member, so it cannot be referenced on the
+   type (`NightreelGlassPlugin.jsName` does not compile). `MainViewController` keeps its
+   own `glassPluginName` constant.
+3. A JS array of objects arrives as dictionaries of foundation classes, and Capacitor's
+   own `JSTypes` notes such values "cannot be cast to `JSValue`". `configure` reads each
+   entry through `[String: Any]` instead of `getString(_:)`/`getArray(_:ofType:)`.
 
 ### Capacitor 8 gotcha the patch script handles
 

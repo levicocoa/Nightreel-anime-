@@ -4,14 +4,22 @@
 //
 //  CAPBridgeViewController subclass that owns the native iOS chrome.
 //
-//  Two Capacitor 8 details matter here:
+//  Three Capacitor 8 facts drive the shape of this file:
 //
-//  1. `CAPBridgeViewController.loadView()` is `final` and does `view = webView`,
-//     so the web view *is* the controller's view. To overlay native UI without
-//     inserting subviews INSIDE the web view, `viewDidLoad` wraps it in a plain
-//     container and the chrome is added to that container.
+//  1. `CAPBridgeViewController.loadView()` is `final` — it must NOT be
+//     overridden. It builds the web view, does `view = webView`, creates the
+//     bridge and then calls `capacitorDidLoad()`. `capacitorDidLoad()` is the
+//     earliest hook where both `view` and `bridge` exist, which makes it the
+//     right place to register plugins (before the first document loads) and to
+//     apply the dark shell appearance.
 //
-//  2. The generated `SceneDelegate.swift` builds the window programmatically
+//  2. Because `view` *is* the web view, native chrome cannot live in `view` —
+//     it would be inserted inside the WKWebView. `viewDidLoad` (after
+//     `super.viewDidLoad()` has started the page load) re-parents the web view
+//     into a plain container and assigns that container as `view`, so the
+//     chrome can be added as a sibling that floats above the page.
+//
+//  3. The generated `SceneDelegate.swift` builds the window programmatically
 //     (`window?.rootViewController = CAPBridgeViewController()`) and ignores
 //     Main.storyboard. `scripts/ios-patch.py` rewrites it to use this class.
 //
@@ -22,30 +30,33 @@ import Capacitor
 
 final class MainViewController: CAPBridgeViewController {
 
+    /// `jsName` from `NightreelGlassPlugin` as a plain constant: the protocol
+    /// member (`CAPBridgedPlugin.jsName`) is an *instance* property, so it
+    /// cannot be referenced on the type itself.
+    private static let glassPluginName = "NightreelGlass"
+
     private let glassPlugin = NightreelGlassPlugin()
     private var chrome: NightreelChromeView?
     private var hasWrappedWebView = false
 
     // MARK: - Lifecycle
 
-    override func loadView() {
-        super.loadView()
-        applyBaseAppearance()
-    }
-
-    /// Called from `loadView()` *after* the bridge exists but *before*
-    /// `loadWebView()`. Registering here guarantees the injected
+    /// Called by `loadView()` once the web view and the bridge exist, and
+    /// before `loadWebView()` runs. Registering here guarantees the injected
     /// `window.Capacitor.Plugins.NightreelGlass` script is in place for the very
     /// first document load.
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        applyBaseAppearance()
+        hideWebViewTopEdgeEffect()
         registerNightreelPlugins()
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        applyBaseAppearance()
+        // `super` already called `loadWebView()`; re-parenting now is safe.
         wrapWebViewIfNeeded()
+        applyBaseAppearance()
         registerNightreelPlugins()   // idempotent safety net
     }
 
@@ -54,7 +65,7 @@ final class MainViewController: CAPBridgeViewController {
         wrapWebViewIfNeeded()
         installChromeIfNeeded()
         if let chrome = chrome, chrome.superview != nil {
-            container.bringSubviewToFront(chrome)
+            view.bringSubviewToFront(chrome)
         }
     }
 
@@ -64,38 +75,45 @@ final class MainViewController: CAPBridgeViewController {
         overrideUserInterfaceStyle = .dark
         view.backgroundColor = .black
 
-        guard let wv = webView else { return }
-        wv.isOpaque = true
-        wv.backgroundColor = .black
-        wv.scrollView.backgroundColor = .black
-        wv.scrollView.isOpaque = true
+        guard let webView = webView else { return }
+        webView.isOpaque = true
+        webView.backgroundColor = .black
+        webView.scrollView.backgroundColor = .black
+        webView.scrollView.isOpaque = true
         if #available(iOS 16.0, *) {
-            wv.underPageBackgroundColor = .black
+            webView.underPageBackgroundColor = .black
         }
-        if #available(iOS 26.0, *) {
-            // The Liquid Glass tab bar owns the bottom edge effect.
-            wv.scrollView.bottomEdgeEffect.isHidden = true
-        }
+    }
+
+    /// iOS 26 paints a scroll-edge effect over the top of every scroll view,
+    /// including the WKWebView's. On Xcode 27 builds that band sits *above* the
+    /// page and ignores the app's own black background, so it is hidden — the
+    /// web app draws its own top bar. The bottom edge effect is kept: the native
+    /// glass tab bar uses it via `UIScrollEdgeElementContainerInteraction`.
+    private func hideWebViewTopEdgeEffect() {
+        guard #available(iOS 26.0, *) else { return }
+        guard let scrollView = webView?.scrollView else { return }
+        scrollView.topEdgeEffect.isHidden = true
     }
 
     // MARK: - Container
 
-    /// Host view for everything that is NOT part of the web page.
-    private var container: UIView {
-        hasWrappedWebView ? view : (webView ?? view)
-    }
-
+    /// Moves the web view out of the controller's root position so native chrome
+    /// can be layered above it instead of inside it.
     private func wrapWebViewIfNeeded() {
-        guard !hasWrappedWebView, let wv = webView, wv.superview == nil, view === wv else { return }
+        guard !hasWrappedWebView else { return }
+        guard let webView = webView else { return }
+        guard view === webView else { return }
+
         let holder = UIView(frame: view.bounds)
         holder.backgroundColor = .black
         holder.overrideUserInterfaceStyle = .dark
         holder.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 
-        wv.removeFromSuperview()
-        wv.frame = holder.bounds
-        wv.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        holder.addSubview(wv)
+        webView.removeFromSuperview()
+        webView.frame = holder.bounds
+        webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        holder.addSubview(webView)
 
         view = holder
         hasWrappedWebView = true
@@ -103,43 +121,31 @@ final class MainViewController: CAPBridgeViewController {
 
     // MARK: - Plugin registration
 
-    /// Register the Liquid Glass plugin as an *instance* so `load()` runs now and
-    /// `window.Capacitor.Plugins.NightreelGlass` exists before the page's first
-    /// script executes.
+    /// Registers the Liquid Glass plugin as an *instance* so `load()` runs now
+    /// and `window.Capacitor.Plugins.NightreelGlass` exists before the page's
+    /// first script executes.
     private func registerNightreelPlugins() {
         guard let bridge = bridge as? CapacitorBridge else { return }
-        if bridge.plugin(withName: NightreelGlassPlugin.jsName) != nil { return }
+        if bridge.plugin(withName: MainViewController.glassPluginName) != nil { return }
         bridge.registerPluginInstance(glassPlugin)
     }
 
     // MARK: - Native chrome
 
     private func installChromeIfNeeded() {
-        guard chrome == nil,
-              hasWrappedWebView,
-              let wv = webView,
-              view === container,
-              wv.window != nil || wv.superview != nil else { return }
+        guard chrome == nil, hasWrappedWebView, let webView = webView else { return }
 
-        let bar = NightreelChromeView(plugin: glassPlugin, webView: wv)
+        let bar = NightreelChromeView(plugin: glassPlugin, webView: webView)
         bar.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(bar)
+        view.addSubview(bar)
         NSLayoutConstraint.activate([
-            bar.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            bar.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            bar.topAnchor.constraint(equalTo: container.topAnchor),
-            bar.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+            bar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            bar.topAnchor.constraint(equalTo: view.topAnchor),
+            bar.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         chrome = bar
         glassPlugin.attach(bar)
-        container.bringSubviewToFront(bar)
+        view.bringSubviewToFront(bar)
     }
-
-    // MARK: - Status bar / home indicator
-
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
-    override var preferredStatusBarUpdateAnimation: UIStatusBarAnimation { .fade }
-    override var prefersHomeIndicatorAutoHidden: Bool { false }
-
-    override var shouldAutorotate: Bool { true }
 }

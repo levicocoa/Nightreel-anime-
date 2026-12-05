@@ -41,6 +41,13 @@ workflows:
       - name: Build unsigned Release iOS app
         script: |
           set -euo pipefail
+          echo "--- toolchain ---"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version || true
+          echo "--- build ---"
+          # `pipefail` keeps this step red if xcodebuild fails; `tee` keeps the
+          # full log around as a build artifact for debugging.
           xcodebuild \
             -project "$XCODE_PROJECT" \
             -scheme "$XCODE_SCHEME" \
@@ -52,7 +59,7 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             DEVELOPMENT_TEAM="" \
-            build
+            build 2>&1 | tee xcodebuild.log
 
       - name: Package unsigned IPA
         script: |
@@ -67,4 +74,5 @@ workflows:
     artifacts:
       - "*.ipa"
       - "app-ipa.zip"
+      - xcodebuild.log
       - build/Build/Products/Release-iphoneos/App.app.dSYM

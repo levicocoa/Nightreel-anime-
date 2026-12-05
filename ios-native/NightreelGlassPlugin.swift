@@ -11,7 +11,7 @@
 //   • a `UIScrollEdgeElementContainerInteraction` so the web content dissolves
 //     under the bar exactly like a first-party app.
 //
-//  Everything modern is guarded with `#if compiler(>=6.2)` + `if #available`.
+//  Everything modern is guarded with `if #available`.
 //  No `@available` stored properties (they would break the iOS 15 deployment
 //  target), no private API. Older iOS and plain web keep the CSS glass.
 //
@@ -38,13 +38,10 @@ public final class NightreelGlassPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private var chrome: NightreelChromeView?
 
-    /// Called by `MainViewController` once the bridge view is on screen.
+    /// Called by `MainViewController` once the chrome view is on screen.
     func attach(_ view: NightreelChromeView) {
         chrome = view
     }
-
-    /// `getChrome()` is intentionally internal — only the native layer uses it.
-    func chromeView() -> NightreelChromeView? { chrome }
 
     // MARK: - Bridge methods
 
@@ -53,12 +50,18 @@ public final class NightreelGlassPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(Self.unsupportedPayload())
             return
         }
-        // `call.getArray` yields `[JSValue]`; each element is a `JSObject`.
-        let rawItems = (call.getArray("items") ?? [])
-        let items = rawItems.compactMap { $0 as? JSObject }.map { raw -> NightreelChromeView.Item in
-            let id = raw.getString("id") ?? ""
-            let title = raw.getString("title") ?? id
-            let symbol = raw.getString("symbol") ?? Self.defaultSymbol(for: id)
+        // Each element of a JS array of objects arrives as a dictionary whose
+        // values are foundation classes (NSString, NSNumber, …). Those class
+        // clusters cannot be cast to `JSValue` — Capacitor's own `JSTypes`
+        // notes such a cast "will always fail" — so read the fields through a
+        // plain dictionary instead of `getString(_:)`.
+        let rawItems = call.getArray("items") ?? []
+        let items = rawItems.compactMap { raw -> NightreelChromeView.Item? in
+            guard let entry = raw as? [String: Any] else { return nil }
+            let id = entry["id"] as? String ?? ""
+            guard !id.isEmpty else { return nil }
+            let title = entry["title"] as? String ?? id
+            let symbol = entry["symbol"] as? String ?? Self.defaultSymbol(for: id)
             return NightreelChromeView.Item(id: id, title: title, symbol: symbol)
         }
         let mode = call.getString("mode") ?? "main"
@@ -185,7 +188,6 @@ final class NightreelChromeView: UIView {
     private(set) var currentStyle = "regular"
 
     private var items: [Item] = []
-    private var mode = "main"
     private var tabBarHeightValue: CGFloat = 0
     private var selectedIndex = 0
     private var layoutPublished = false
@@ -310,11 +312,11 @@ final class NightreelChromeView: UIView {
         container.effectView = effectView
 
         if #available(iOS 26.0, *) {
+            // `UIGlassEffect` renders as a capsule by default; the view is
+            // already 46pt square, so it comes out as a perfect circle.
             let glass = UIGlassEffect(style: .regular)
             glass.isInteractive = true
-            glass.tintColor = nil
             effectView.effect = glass
-            effectView.cornerConfiguration = .capsule()
         } else {
             effectView.effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
             effectView.layer.cornerRadius = 23
@@ -459,13 +461,12 @@ final class NightreelChromeView: UIView {
             guard let effectView = container.effectView else { continue }
             let glass = UIGlassEffect(style: glassStyle)
             glass.isInteractive = true
-            glass.tintColor = nil
+            // Animating the assignment runs UIKit's glass materialise animation.
             UIView.animate(withDuration: 0.35) { effectView.effect = glass }
         }
     }
 
     func applyChrome(mode newMode: String, animated: Bool) {
-        mode = newMode
         let detail = newMode == "detail"
         let none = newMode == "none"
         let main = !detail && !none
