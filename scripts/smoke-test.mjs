@@ -159,7 +159,11 @@ check("closing player releases lock", () => !window.document.body.classList.cont
 window.go("acct");
 await wait(200);
 check("account renders", () => window.document.querySelectorAll("#v-acct .srow").length > 5);
-check("liquid glass style toggle", () => !!window.document.querySelector('[data-seg="glassStyle"]'));
+// The glass-style toggle was folded into the Appearance section; the Casting
+// section replaced it and must always be present.
+check("casting settings present", () => !!window.document.querySelector("#cast-sec"));
+check("cast button in the header", () => !!window.document.getElementById("cast-h"));
+check("player has a cast button, no fullscreen", () => !!window.document.getElementById("pcast") && !window.document.getElementById("pfs"));
 check("episode numbering select", () => !!window.document.querySelector('select[data-k="seasonMode"]'));
 
 // --- report ---

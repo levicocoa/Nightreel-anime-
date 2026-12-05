@@ -109,11 +109,16 @@ body.dealing .track .pc,body.dealing .track .lc{animation:deal .75s var(--spring
 
 /* ---------- header ---------- */
 #top{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;min-height:calc(env(safe-area-inset-top,0px) + 64px)}
-#top.on{background:rgba(0,0,0,.88)}
+/* Always legible: a soft scrim behind the bar so posters can never scroll
+   through the wordmark, then a solid bar once the page has moved. */
+#top::before{content:"";position:absolute;inset:0;background:linear-gradient(#000c 20%,#0008 62%,transparent);pointer-events:none;z-index:-1;transition:opacity .3s}
+#top.on::before{opacity:0}
+#top.on{background:rgba(10,10,12,.92);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.08)}
 .logo{font:800 1.25rem var(--f);letter-spacing:-.04em}.logo em{font-style:normal;font-weight:500;color:var(--o)}
 #ttl{position:absolute;left:50%;transform:translateX(-50%);font:700 1.25rem var(--f);letter-spacing:-.02em;pointer-events:none}
 body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hidden}
 .gbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:transform .35s var(--spring)}.gbtn:active{transform:scale(.9)}
+.hact{display:flex;align-items:center;gap:8px}#cast-h svg{width:20px;height:20px}
 
 /* ---------- hero ---------- */
 .hero{position:relative;height:min(62svh,540px);min-height:380px;display:flex;align-items:flex-end;overflow:hidden;cursor:pointer}
@@ -137,16 +142,19 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 /* ---------- rows & cards ---------- */
 .row{margin:18px 0;opacity:0;transition:opacity .6s var(--ease)}.row.on{opacity:1}
 .row h3{font:700 1.1rem var(--f);letter-spacing:-.02em;padding:0 16px 9px}
-.track{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain}.track::-webkit-scrollbar{display:none}
+.track{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain}.track::-webkit-scrollbar{display:none}
 .track::after{content:"";flex:0 0 4px}
-.pc{flex:0 0 clamp(120px,31vw,160px);min-width:0;cursor:pointer;display:block}
+.pc{flex:0 0 clamp(132px,34vw,176px);min-width:0;cursor:pointer;display:flex;flex-direction:column}
 .pi,.li{position:relative;overflow:hidden;background:var(--c1);border-radius:3px;transition:transform .4s var(--ease)}
 .pi{aspect-ratio:2/3}.li{aspect-ratio:16/9}
 .pi img,.li img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s var(--ease)}.pi img.ld,.li img.ld{opacity:1}
 .pc:active .pi,.lc:active .li{transform:scale(.97)}
-.pc p,.lc p{margin:6px 0 2px;font-weight:600;font-size:.84rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc p,.lc p{margin:7px 0 2px;font-weight:600;font-size:.86rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .sub{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:.76rem;min-height:20px}
 .bm{width:24px;height:24px;display:grid;place-items:center;color:var(--mut);margin-right:-4px;transition:transform .35s var(--spring),color .2s}.bm:active{transform:scale(.8)}.bm.on{color:var(--o)}
+.bm-ov{position:absolute;right:6px;bottom:6px;width:30px;height:30px;margin:0;border-radius:50%;color:#fff;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:2}
+.bm-ov.on{color:var(--o);background:rgba(0,0,0,.72)}
+.bm-ov svg{width:17px;height:17px}
 .lc{flex:0 0 clamp(195px,52vw,265px);cursor:pointer;display:block}
 .rm-cw{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.78);color:#fff;display:grid;place-items:center;font-size:1rem}
 .pg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25)}
@@ -241,6 +249,7 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 /* ---------- settings / Account ---------- */
 .acct-wrap{max-width:600px;margin:0 auto;padding:6px 16px 36px}
 .set-sec{margin-bottom:20px}
+.set-note{margin:10px 16px 2px;color:var(--mut);font-size:.78rem;line-height:1.5}
 .set-sec h4{
   margin:0 4px 9px;color:#9e9ea8;font:700 .74rem/1 var(--f);
   text-transform:uppercase;letter-spacing:.08em;
@@ -340,6 +349,7 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 .pback{width:40px;height:40px;display:grid;place-items:center;flex:none;margin-top:-2px}
 .pti{flex:1;min-width:0}.pti b{display:block;font:700 1.2rem var(--f);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pti span{display:block;color:#9a9a9a;font-size:.94rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pacts{display:flex;align-items:center;gap:4px;flex:none}.pacts button{width:40px;height:40px;display:grid;place-items:center}.pacts button[hidden]{display:none}
+#pcast.casting{color:var(--o)}#pcast.casting svg{stroke:var(--o);filter:drop-shadow(0 0 6px rgba(244,117,33,.7))}
 .pmid{left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:clamp(36px,15vw,130px);pointer-events:none}.pmid button{pointer-events:auto;width:72px;height:72px;display:grid;place-items:center;transition:transform .35s var(--spring)}.pmid button:active{transform:scale(.88)}
 .pbot{inset:auto 0 0;padding:36px calc(env(safe-area-inset-right,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 22px) calc(env(safe-area-inset-left,0px) + 20px);background:linear-gradient(transparent,#000a)}
 .ptimes{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:.9rem;margin-bottom:6px}
@@ -534,7 +544,7 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 })();
 </script>
 
-<header id="top"><span class="logo">nightreel <em>anime</em></span><h1 id="ttl"></h1><button type="button" class="gbtn glass" id="sb" aria-label="Search"></button></header>
+<header id="top"><span class="logo">nightreel <em>anime</em></span><h1 id="ttl"></h1><div class="hact"><button type="button" class="gbtn glass" id="cast-h" aria-label="AirPlay" hidden></button><button type="button" class="gbtn glass" id="sb" aria-label="Search"></button></div></header>
 
 <main id="app">
   <section class="view" id="v-home">
@@ -569,7 +579,7 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 <div class="ss" id="ss" hidden><div class="sin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a0a0a0" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search anime" aria-label="Search anime" autocomplete="off" enterkeyhint="search"><button type="button" id="sx">Cancel</button></div><div class="sres" id="sr"></div></div>
 
 <div class="pl" id="pl" hidden>
-  <video id="vd" playsinline webkit-playsinline preload="metadata" x-webkit-airplay="deny"></video>
+  <video id="vd" playsinline webkit-playsinline preload="metadata" x-webkit-airplay="allow"></video>
   <div class="pscene" id="psc"></div>
   <div class="zones" id="zones">
     <div id="zl" style="position:relative"><div class="ripple" id="rl" style="left:30%">-10</div></div>
@@ -589,7 +599,7 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
       <button type="button" id="pnext" aria-label="Next episode" hidden></button>
       <button type="button" id="ppip" aria-label="Picture in picture"></button>
       <button type="button" id="pgear" aria-label="Settings"></button>
-      <button type="button" id="pfs" aria-label="Fullscreen"></button>
+      <button type="button" id="pcast" aria-label="AirPlay" hidden></button>
     </div>
   </div>
   <div class="pmid">
@@ -685,6 +695,7 @@ const toast = (m, type = "ok") => {
 const I = {
   search: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   x: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  cast: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 20h.01"/></svg>',
   share: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>',
   play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5z"/></svg>',
@@ -720,7 +731,7 @@ if ($("plock")) $("plock").innerHTML = I.lock;
 if ($("peps")) $("peps").innerHTML = I.eps;
 if ($("pprev")) $("pprev").innerHTML = I.prev;
 document.querySelectorAll("[data-ico=lock]").forEach(n => n.innerHTML = I.lock);
-$("pback").innerHTML = I.back; $("prw").innerHTML = I.rw; $("pff").innerHTML = I.ff; $("pnext").innerHTML = I.next; $("ppip").innerHTML = I.pip; $("pgear").innerHTML = I.gear; $("pp").innerHTML = I.pause;
+$("pback").innerHTML = I.back; $("prw").innerHTML = I.rw; $("pff").innerHTML = I.ff; $("pnext").innerHTML = I.next; $("ppip").innerHTML = I.pip; $("pgear").innerHTML = I.gear; $("pp").innerHTML = I.pause; $("pcast").innerHTML = I.cast;
 
 /* ================= stream scraper + OpenSubtitles v3 ================= */
 const STREAM_CACHE = new Map();
@@ -1027,7 +1038,7 @@ function hydrateImgs(root) {
   });
 }
 function pcard(i, k = 0) {
-  const a = el("div", "pc", `<div class="pi">${img(i.poster_path, "w342")}</div><p>${esc(ttl(i))}</p><div class="sub"><span>${audioLbl()}</span><button type="button" class="bm" data-bm aria-label="Save"></button></div>`);
+  const a = el("div", "pc", `<div class="pi">${img(i.poster_path, "w342")}<button type="button" class="bm bm-ov" data-bm aria-label="Save"></button></div><p>${esc(ttl(i))}</p><div class="sub"><span>${audioLbl()}</span></div>`);
   a.tabIndex = 0; a.role = "button"; a.style.setProperty("--k", k);
   const b = a.querySelector("[data-bm]"); b._item = i; b.classList.toggle("on", inList(i)); b.innerHTML = bmHtml(i);
   b.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleList(i); };
@@ -1787,7 +1798,7 @@ new ResizeObserver(() => requestAnimationFrame(placeLens)).observe($("tabs"));
 addEventListener("resize", () => requestAnimationFrame(placeLens));
 addEventListener("orientationchange", () => setTimeout(placeLens, 160));
 document.fonts && document.fonts.ready.then(placeLens);
-addEventListener("scroll", () => $("top").classList.toggle("on", scrollY > (curView === "home" ? 60 : 8)), { passive: true });
+addEventListener("scroll", () => $("top").classList.toggle("on", scrollY > (curView === "home" ? 24 : 8)), { passive: true });
 
 /* =========================================================
    NATIVE LIQUID GLASS BRIDGE (iOS 26+ via NightreelGlassPlugin)
@@ -1953,6 +1964,13 @@ const SUBL = [["off", "Off"], ["en", "English"], ["es", "Español"], ["fr", "Fra
 const SUB_COLORS = [["#ffffff", "White"], ["#ffd54f", "Yellow"], ["#4fc3f7", "Cyan"], ["#81c784", "Green"]];
 
 INIT.acct = () => renderSettings();
+function paintCastNote() {
+  const n = $("cast-note");
+  if (!n) return;
+  if (!canCast()) n.textContent = "Not available on this device";
+  else if (isCasting()) n.textContent = "Casting to AirPlay";
+  else n.textContent = "Ready — looking for AirPlay receivers";
+}
 function renderSettings() {
   const v = $("v-acct");
   v.innerHTML = `
@@ -2036,16 +2054,14 @@ function renderSettings() {
       </div>
     </div>
 
-    <div class="set-sec" id="glass-sec" ${!(window.NRGlass && NRGlass.state.native) ? 'hidden' : ''}>
-      <h4>Native iOS Glass</h4>
+    <div class="set-sec" id="cast-sec">
+      <h4>Casting</h4>
       <div class="sgrp">
         <div class="srow">
-          <span>Liquid Glass style<small id="glass-note">${window.NRGlass && NRGlass.state.native ? (NRGlass.state.ios26 ? "Real iOS 26 Liquid Glass" : "Blur fallback") : "Using web glass below"}</small></span>
-          <div class="glass-mode" data-seg="glassStyle">
-            <button type="button" data-val="regular" class="${S.glassStyle !== "clear" ? "on" : ""}">Regular</button>
-            <button type="button" data-val="clear" class="${S.glassStyle === "clear" ? "on" : ""}">Clear</button>
-          </div>
+          <span>AirPlay<small id="cast-note">Checking for receivers…</small></span>
+          <button type="button" class="btn-line" data-act="cast">Open picker</button>
         </div>
+        <p class="set-note">This TV runs Titan OS, which has no Google Cast and no DIAL endpoint — casting only works over <b>AirPlay 2</b>. Both devices must be on the same Wi-Fi, and only a direct HLS/MP4 stream can be handed over (an embedded mirror cannot).</p>
       </div>
     </div>
 
@@ -2066,6 +2082,7 @@ function renderSettings() {
     <p class="about">nightreel anime · Powered by TMDB &amp; OpenSubtitles</p>
   </div>`;
   applyPrev();
+  paintCastNote();
 }
 
 function applyPrev() {
@@ -2141,6 +2158,11 @@ $("v-acct").addEventListener("click", e => {
   const a = e.target.closest("[data-act]");
   if (a) {
     if (a.dataset.act === "clearList") { MY = []; LS.set("list", MY); paintAll(); toast("Watchlist cleared", "rm"); }
+    else if (a.dataset.act === "cast") {
+      if (!canCast()) { toast("AirPlay isn’t available here", "rm"); return; }
+      openCastPicker();
+      return;
+    }
     else { LS.set("cont", []); contRow(); toast("History cleared", "rm"); }
     renderSettings();
     return;
@@ -2177,7 +2199,7 @@ addEventListener("keydown", e => { if (e.key === "/" && ss.hidden && $("pl").hid
 /* ================= player (native HLS/MP4 + OpenSubtitles) ================= */
 const vd = $("vd"), pl = $("pl");
 let hls = null, real = false, playing = false, t = 0, dur = 1440, pitem = null, pep = null;
-let last = 0, raf = 0, idleT = 0, scrubbing = false, embedMode = false;
+let last = 0, raf = 0, idleT = 0, scrubbing = false, embedMode = false, userAskedFs = false;
 let streamQueue = [], streamIdx = 0, extSubs = [], activeBlobUrls = [], nextEpInfo = null;
 let currentResume = 0, loadId = 0, failing = false, serverWatchdog = 0, stallT = 0;
 let pass2Tried = false, touchLocked = false, userMuted = false, forcedMute = false;
@@ -2639,7 +2661,13 @@ function loadVideo(src, ratio, resumeSec = 0) {
   };
   vd.addEventListener("loadedmetadata", onMeta, { once: true });
 
-  const useHls = (src.isHls || /\.m3u8($|\?)/i.test(url)) && window.Hls && Hls.isSupported();
+  /* iOS/iPadOS play HLS natively. That matters beyond performance: with hls.js
+     the element's src is a blob: URL, and a blob means nothing to an AirPlay
+     receiver — the TV cannot fetch it. Native HLS keeps a real manifest URL on
+     the element, which is what AirPlay hands to the television. */
+  const hlsUrl = src.isHls || /\.m3u8($|\?)/i.test(url);
+  const nativeHls = hlsUrl && !!(vd.canPlayType("application/vnd.apple.mpegurl") || vd.canPlayType("application/x-mpegURL"));
+  const useHls = hlsUrl && !nativeHls && window.Hls && Hls.isSupported();
   if (useHls) {
     hls = new Hls({
       enableWorker: true,
@@ -2800,38 +2828,65 @@ $("ppip").onclick = async () => {
     else msg("Picture in picture needs a direct video stream.", 2500);
   } catch { msg("Picture in picture isn’t available here.", 2500); }
 };
-const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement || vd.webkitDisplayingFullscreen);
-const syncFs = () => { $("pfs").innerHTML = isFull() ? I.fsx : I.fs; }; syncFs();
-/* Only an explicit press of the fullscreen button may enter fullscreen. */
-let userAskedFs = false;
-$("pfs").onclick = async () => {
-  try {
-    userAskedFs = !isFull();
-    if (isFull()) {
-      (document.exitFullscreen || document.webkitExitFullscreen || (() => vd.webkitExitFullscreen())).call(document);
-      try { screen.orientation.unlock(); } catch {}
-    } else {
-      if (pl.requestFullscreen) await pl.requestFullscreen();
-      else if (pl.webkitRequestFullscreen) pl.webkitRequestFullscreen();
-      else if (real && vd.webkitEnterFullscreen) vd.webkitEnterFullscreen();
-      try { await screen.orientation.lock("landscape"); } catch {}
-    }
-  } catch {}
-  syncFs();
-  wake();
-};
-document.addEventListener("fullscreenchange", syncFs);
-document.addEventListener("webkitfullscreenchange", syncFs);
-/* Playback starts inline. If WebKit escalates the video to its native
-   fullscreen player anyway, pull it straight back — pressing the fullscreen
-   button is the only thing that should ever enter fullscreen. */
-vd.addEventListener("webkitbeginfullscreen", () => {
-  if (!userAskedFs) {
-    try { vd.webkitExitFullscreen(); } catch {}
-  }
-  syncFs();
+/* =========================================================
+   AIRPLAY CASTING
+   The only cast protocol this target can actually use: the Philips
+   65PUS7810 runs Titan OS, which has no Google Cast ("Chromecast built-in")
+   and no DIAL/RAMP endpoint — but it does support AirPlay 2. iOS has no
+   Google Cast sender either, so AirPlay is the one protocol both ends agree
+   on. WebKit exposes it through webkitShowPlaybackTargetPicker().
+
+   What reaches the TV is the element's REAL url. That is why playback prefers
+   native HLS: with hls.js the src is a blob: and the TV has nothing to fetch.
+   ========================================================= */
+const canCast = () => !!(vd.webkitShowPlaybackTargetPicker || window.WebKitPlaybackTargetAvailabilityEvent);
+const isCasting = () => !!vd.webkitCurrentPlaybackTargetIsWireless;
+let castAvailable = false;
+
+function paintCast() {
+  const b = $("pcast");
+  if (!b) return;
+  b.hidden = !canCast();
+  b.classList.toggle("casting", isCasting());
+  b.setAttribute("aria-label", isCasting() ? "Stop AirPlay" : "AirPlay");
+}
+
+/* WebKit only fires this once a receiver is on the network. */
+vd.addEventListener("webkitplaybacktargetavailabilitychanged", e => {
+  castAvailable = e.availability === "available";
+  /* The header cast button mirrors the player one: it opens the same picker, so
+   a stream already playing can be thrown to the TV from the home screen. */
+$("cast-h").innerHTML = I.cast;
+$("cast-h").hidden = !canCast();
+$("cast-h").onclick = openCastPicker;
+paintCast();
 });
-vd.addEventListener("webkitendfullscreen", syncFs);
+vd.addEventListener("webkitcurrentplaybacktargetiswirelesschanged", () => {
+  paintCast();
+  $("cast-h").classList.toggle("casting", isCasting());
+  msg(isCasting() ? "Playing on AirPlay" : "Back on this device", 2200);
+});
+
+/* The TV fetches the stream itself, so it needs a real URL on the element.
+   With hls.js the src is a blob: and the receiver would get nothing. */
+const castable = () => !!(real && vd.currentSrc && !vd.currentSrc.startsWith("blob:"));
+
+function openCastPicker() {
+  if (!real) { msg("Start a video first, then cast it.", 2400); return; }
+  if (!castable()) { msg("This stream can only play on the phone — no direct link to hand over.", 3200); return; }
+  try { vd.webkitShowPlaybackTargetPicker(); } catch { msg("AirPlay isn’t available here.", 2400); }
+  wake();
+}
+
+$("pcast").onclick = openCastPicker;
+paintCast();
+
+/* Inline playback: never auto-enter the native fullscreen player, and pull it
+   back if WebKit decides to anyway. */
+vd.addEventListener("webkitbeginfullscreen", () => {
+  if (!userAskedFs) { try { vd.webkitExitFullscreen(); } catch {} }
+});
+vd.addEventListener("webkitendfullscreen", () => { userAskedFs = false; });
 
 /* Player settings: server picker, quality, subtitles, audio track, aspect, speed. */
 function buildMenu() {
@@ -2949,11 +3004,10 @@ $("zc").onclick = toggleUI;
 pl.addEventListener("pointermove", () => { if (!playing || pl.classList.contains("idle")) wake(); }, { passive: true });
 addEventListener("keydown", e => {
   if (!pl.hidden) {
-    if (e.key === "Escape" && !isFull()) closePlayer();
+    if (e.key === "Escape") closePlayer();
     else if (e.key === " ") { e.preventDefault(); setPlay(!playing); }
     else if (e.key === "ArrowRight") seek(10);
     else if (e.key === "ArrowLeft") seek(-10);
-    else if (e.key === "f") $("pfs").click();
     wake();
   } else if (!$("dt").hidden && e.key === "Escape") closeDetail();
 });

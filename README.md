@@ -156,6 +156,20 @@ for every step and produces a byte-identical project.
 * Gear menu lists every direct server plus every embed mirror, quality, subtitles,
   Fit/Fill aspect and speed.
 
+**Casting (AirPlay only)**
+
+The Philips 65PUS7810 runs **Titan OS**: no Google Cast / "Chromecast built-in"
+and no DIAL or RAMP endpoint, so there is no Chromecast target to discover. It
+**does** support **AirPlay 2**. iOS has no Google Cast sender either, so AirPlay is
+the single protocol both ends of this app support — that is what the cast buttons
+drive, via `webkitShowPlaybackTargetPicker()`.
+
+For a cast to work the receiver must fetch the stream itself, which is why the
+player now prefers **native HLS** on iOS: with hls.js the element's `src` is a
+`blob:` URL that means nothing to a TV. `castable()` refuses to open the picker
+for a blob source instead of failing silently on the TV. Volume stays at 0 until
+the TV's own volume is raised.
+
 **Player**
 * Per-episode progress in `localStorage` (`nra:epprog`) — no more hardcoded 45%.
 * Skip Intro (+85 s), Prev/Next episode, Episodes drawer, touch lock, Fit/Fill, Next Up
