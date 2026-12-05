@@ -48,7 +48,7 @@ final class MainViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         applyBaseAppearance()
-        hideWebViewTopEdgeEffect()
+        disableWebViewEdgeEffects()
         registerNightreelPlugins()
     }
 
@@ -85,15 +85,18 @@ final class MainViewController: CAPBridgeViewController {
         }
     }
 
-    /// iOS 26 paints a scroll-edge effect over the top of every scroll view,
-    /// including the WKWebView's. On Xcode 27 builds that band sits *above* the
-    /// page and ignores the app's own black background, so it is hidden — the
-    /// web app draws its own top bar. The bottom edge effect is kept: the native
-    /// glass tab bar uses it via `UIScrollEdgeElementContainerInteraction`.
-    private func hideWebViewTopEdgeEffect() {
+    /// iOS 26 puts a scroll-edge effect on every scroll view, including the
+    /// WKWebView's. Built with the Xcode 27 SDK those effects misbehave over
+    /// web content: the top one paints a band above the page that ignores the
+    /// black background, and the bottom one blurs the content behind the bar
+    /// whether or not the page is scrolled. This app draws its own chrome, so
+    /// both are switched off rather than fought with — the glass tab bar keeps
+    /// its own material.
+    private func disableWebViewEdgeEffects() {
         guard #available(iOS 26.0, *) else { return }
         guard let scrollView = webView?.scrollView else { return }
         scrollView.topEdgeEffect.isHidden = true
+        scrollView.bottomEdgeEffect.isHidden = true
     }
 
     // MARK: - Container

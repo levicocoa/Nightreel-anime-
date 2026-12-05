@@ -8,8 +8,10 @@
 //     bottom edge of the controller view — never inside the web view,
 //   • interactive floating `UIGlassEffect` capsule buttons (search / detail
 //     close / detail share),
-//   • a `UIScrollEdgeElementContainerInteraction` so the web content dissolves
-//     under the bar exactly like a first-party app.
+//  No `UIScrollEdgeElementContainerInteraction`: it draws its material inside
+//  the view that carries it, and the chrome has to be a full-screen overlay, so
+//  it ended up blurring and dimming the entire app. The `UITabBar` renders the
+//  system Liquid Glass material by itself.
 //
 //  Everything modern is guarded with `if #available`.
 //  No `@available` stored properties (they would break the iOS 15 deployment
@@ -213,6 +215,11 @@ final class NightreelChromeView: UIView {
             ios26GlassAvailable = true
         }
         build()
+        // Hidden until `configure` arrives from the page. The web app keeps its
+        // own dock visible until the plugin answers `native: true`, so showing
+        // this bar before then would paint two tab bars stacked on each other.
+        alpha = 0
+        isHidden = false
         applyChrome(mode: "main", animated: false)
     }
 
@@ -229,16 +236,18 @@ final class NightreelChromeView: UIView {
         let appearance = Self.transparentTabBarAppearance()
         tabBar.standardAppearance = appearance
         tabBar.scrollEdgeAppearance = appearance
-        tabBar.translatesAutoresizingMaskIntoConstraints = false
+        // Frame-driven: the bar is positioned in `layoutSubviews` off
+        // `sizeThatFits`.
+        //
+        // Deliberately NO `UIScrollEdgeElementContainerInteraction` here. It
+        // draws its material inside whichever view carries it, and on a
+        // full-screen overlay (which this view has to be, to host the floating
+        // buttons) that means blurring and dimming the entire app. The
+        // `UITabBar` already renders the system Liquid Glass material on its
+        // own, which is the part that matters.
+        tabBar.translatesAutoresizingMaskIntoConstraints = true
+        tabBar.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(tabBar)
-
-        // Let the web content blur/dissolve under the bar (iOS 26+ only).
-        if #available(iOS 26.0, *), let scrollView = webView?.scrollView {
-            let interaction = UIScrollEdgeElementContainerInteraction()
-            interaction.scrollView = scrollView
-            interaction.edge = .bottom
-            addInteraction(interaction)
-        }
 
         searchButton.accessibilityLabel = "Search"
         detailCloseButton.accessibilityLabel = "Close"
@@ -311,15 +320,20 @@ final class NightreelChromeView: UIView {
         container.addSubview(effectView)
         container.effectView = effectView
 
+        // The effect view is a fixed 46pt square, so the capsule radius is known
+        // up front. Clipping to it is what gives the glass its round silhouette:
+        // clipping to a square bounds (radius 0) turns the material into a grey
+        // box, which is exactly how this looked on device.
+        effectView.clipsToBounds = true
+        effectView.layer.cornerRadius = 23
+        effectView.layer.cornerCurve = .continuous
+
         if #available(iOS 26.0, *) {
-            // `UIGlassEffect` renders as a capsule by default; the view is
-            // already 46pt square, so it comes out as a perfect circle.
             let glass = UIGlassEffect(style: .regular)
             glass.isInteractive = true
             effectView.effect = glass
         } else {
             effectView.effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
-            effectView.layer.cornerRadius = 23
             effectView.layer.borderWidth = 0.5
             effectView.layer.borderColor = UIColor(white: 1, alpha: 0.25).cgColor
         }
@@ -385,8 +399,8 @@ final class NightreelChromeView: UIView {
         super.layoutSubviews()
         let safeBottom = resolvedSafeBottom
         let barHeight = max(tabBar.sizeThatFits(CGSize(width: bounds.width, height: .greatestFiniteMagnitude)).height, 49) + safeBottom
-        tabBar.frame = CGRect(x: 0, y: bounds.height - barHeight, width: bounds.width, height: barHeight)
 
+        tabBar.frame = CGRect(x: 0, y: bounds.height - barHeight, width: bounds.width, height: barHeight)
         tabBar.insetsLayoutMarginsFromSafeArea = false
         let visibleHeight = tabBar.isHidden ? 0 : barHeight
         if layoutPublished && abs(tabBarHeightValue - visibleHeight) > 0.5 {
@@ -398,6 +412,7 @@ final class NightreelChromeView: UIView {
             publishLayout(with: visibleHeight)
         }
 
+        bringSubviewToFront(tabBar)
         bringSubviewToFront(searchButton)
         bringSubviewToFront(detailCloseButton)
         bringSubviewToFront(detailShareButton)
@@ -415,6 +430,10 @@ final class NightreelChromeView: UIView {
     // MARK: - State application
 
     func apply(items newItems: [Item], selected: String?, mode newMode: String, style: String) {
+        // The page has taken over: reveal the native chrome.
+        if alpha < 1 {
+            UIView.animate(withDuration: 0.2) { self.alpha = 1 }
+        }
         items = newItems
         if let selected = selected, let index = items.firstIndex(where: { $0.id == selected }) {
             selectedIndex = index
