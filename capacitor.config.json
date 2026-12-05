@@ -1,0 +1,10 @@
+{
+  "appId": "com.nightreel.anime",
+  "appName": "Nightreel Anime",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false
+  }
+}
