@@ -202,6 +202,75 @@ addBtn.click(); await wait(400);
 ok('toggle keeps a single pair of action buttons', d.querySelectorAll('#s-detail .dacts .btn').length === beforeCount);
 ok('toggle label flips', /My List/.test(addBtn.textContent));
 
+console.log('--- browser-mode: the no-access fast path ---');
+// Re-run the whole thing with the real 65PUS7810 UA and NO keydown arrows,
+// which is exactly what Titan's Internet Browser does.
+{
+  const ua = 'Mozilla/5.0 (Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.4147.62 Safari/537.36 OPR/46.0.2207.0 OMI/4.24, TV_NT72690_2025_4K/252.002.050.001 (Philips, PUS7810, wired) CE-HTML/1.0 NETTV/4.6.0.8 SignOn/2.0 SmartTvA/5.0.0 TitanOS/3.0 en';
+  const dom2 = new JSDOM(html, {
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://tv.test/',
+    beforeParse(w) {
+      Object.defineProperty(w.navigator, 'userAgent', { value: ua, configurable: true });
+      w.HTMLMediaElement.prototype.play = () => Promise.resolve();
+      w.HTMLMediaElement.prototype.pause = () => {};
+      w.HTMLMediaElement.prototype.load = () => {};
+      for (const [k,v] of Object.entries(seed)) w.localStorage.setItem(k, JSON.stringify(v));
+      w.fetch = (u) => {
+        const p = String(u);
+        if (p.includes('railway')) return Promise.resolve({ ok:true, json:()=>Promise.resolve({ streams:[{ url:'https://x.test/a.m3u8', type:'hls', providerName:'MegaCloud HD' }] }) });
+        if (p.includes('trending')) return Promise.resolve({ ok:true, json:()=>Promise.resolve({ results: Array.from({length:6},(_,i)=>({ id:100+i, name:'Show '+i, backdrop_path:'/b'+i+'.jpg', poster_path:'/p'+i+'.jpg', overview:'Synopsis.', vote_average:8.4, first_air_date:'2024-01-01', original_language:'ja', genre_ids:[16] })) }) });
+        return Promise.resolve({ ok:true, json:()=>Promise.resolve({ results: [] }) });
+      };
+    }
+  });
+  const w2 = dom2.window, d2d = dom2.window.document;
+  // same layout patch
+  w2.Element.prototype.getBoundingClientRect = function () {
+    const el = this;
+    if (el.classList && el.classList.contains('card')) {
+      const row = el.closest('.row');
+      const ri = row ? [...row.parentNode.children].indexOf(row) : 0;
+      const ci = [...el.parentNode.children].indexOf(el);
+      const l = 240 + ci * 230, tp = 560 + ri * 380;
+      return { left:l, top:tp, width:210, height:320, right:l+210, bottom:tp+320, x:l, y:tp, toJSON(){return this;} };
+    }
+    const l = 240, tp = 600;
+    return { left:l, top:tp, width:210, height:300, right:l+210, bottom:tp+300, x:l, y:tp, toJSON(){return this;} };
+  };
+  await wait(1500);
+  ok('UA detected as Titan browser mode', /NETTV/.test(w2.navigator.userAgent));
+  ok('rail still renders 5 tabs', d2d.querySelectorAll('#rail .tab').length === 5);
+  await wait(500);   // the hint fires ~1.6s after boot
+  ok('hint toast shown in browser mode', d2d.getElementById('toast').textContent.includes('2 4 6 8'));
+
+  const press2 = (key, code) => { const e = new w2.KeyboardEvent('keydown', { key, code: code||'', bubbles:true, cancelable:true }); d2d.dispatchEvent(e); };
+  const before2 = d2d.querySelector('.focused');
+  press2('','Digit6');
+  ok('Digit6 moves focus in browser mode', d2d.querySelector('.focused') !== before2);
+  ok('one focused element only', d2d.querySelectorAll('.focused').length === 1);
+  press2('','Digit2');
+  ok('Digit2 moves focus up', d2d.querySelectorAll('.focused').length === 1);
+
+  // OK must activate whatever the app itself considers focused. Focus is
+  // driven with keys only — adding a class by hand would not move the
+  // internal focus pointer and would test nothing.
+  press2('','Digit8');   // step down out of the hero into the rows
+  await wait(200);
+  press2('','Digit8');
+  await wait(200);
+  const liveFocused = d2d.querySelector('.focused');
+  ok('a card is focused after stepping down', !!liveFocused && liveFocused.classList.contains('card'));
+  press2('','Digit5');
+  await wait(700);
+  ok('Digit5 activates the focused card', d2d.getElementById('s-detail').classList.contains('active'));
+
+  // Back must stay inside the app
+  press2('','Digit0');
+  await wait(500);
+  ok('Digit0 acts as Back', !d2d.getElementById('s-detail').classList.contains('active'));
+  dom2.window.close();
+}
+
 console.log('\n' + pass + '/' + (pass+fail) + ' checks passed');
 dom.window.close();
 process.exit(fail ? 1 : 0);

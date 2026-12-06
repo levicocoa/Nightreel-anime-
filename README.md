@@ -187,8 +187,12 @@ has no pointer, so the whole navigation model is different.
   penalty. Focus auto-scrolls the rail and card tracks.
 - **Number-pad fallback.** Titan's TV browser turns the D-pad into a 4 px
   pointer nudge and never delivers arrow keydowns, so `2/4/6/8` are remapped to
-  up/left/right/down and `5` to OK. A pointer-nudge listener does the same job
-  if the browser only sends mousemove.
+  up/left/right/down and `5` to OK, and `0` to Back. The pointer is *also*
+  honoured: whatever it lands on becomes focused, so the remote's own pointer
+  and the focus ring never disagree. OK on empty space falls back to the
+  focused element instead of being swallowed.
+- The app does **not** hijack `mousemove`. Scrolling the page under a
+  stationary cursor makes the two highlights fight each other.
 - **Back is trapped.** A spare `history` entry absorbs the browser's own Back so
   the app never falls out to the TV home screen.
 - **Native HLS through hls.js.** Chromium 112 has MSE, so no AirPlay handoff is

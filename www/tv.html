@@ -702,29 +702,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
     if (DEBUG) { $("#dbg").style.display = "block"; $("#dbg").textContent = "key: " + k + " / " + e.code; }
   });
 
-  /* Pointer nudges from the TV browser's arrow keys. */
-  if (TV_BROWSER) {
-    var accX = 0, accY = 0, lastMove = 0;
-    addEventListener("mousemove", function (e) {
-      accX += e.movementX || 0;
-      accY += e.movementY || 0;
-      var now = Date.now();
-      if (now - lastMove < 90) return;
-      if (Math.abs(accX) < 3 && Math.abs(accY) < 3) return;
-      var dir = Math.abs(accX) > Math.abs(accY)
-        ? (accX > 0 ? "right" : "left")
-        : (accY > 0 ? "down" : "up");
-      accX = 0; accY = 0; lastMove = now;
-      move(dir);
-    }, { passive: true });
-  }
-
-  /* Hover also works if a USB mouse or the browser pointer lands on something. */
+  /* Whatever the pointer lands on becomes the focused element. In Titan's
+     browser the remote's arrows move a real pointer, so this is the primary
+     input there; with a mouse it behaves like hover. Deliberately NOT
+     hijacking mousemove: scrolling the page under a stationary cursor makes
+     the two highlights disagree and feels broken. */
   document.addEventListener("mouseover", function (e) {
-    if (TV_BROWSER) return;
     var c = e.target.closest ? e.target.closest(".f") : null;
     if (c) setFocus(c, false);
   });
+
+  /* The remote's OK button arrives as a click at the pointer position. If that
+     lands on nothing (gap between cards, page margin) the press would be
+     swallowed, so fall back to whatever is focused. */
+  if (TV_BROWSER) {
+    document.addEventListener("click", function (e) {
+      var onControl = e.target.closest && e.target.closest(".f");
+      if (!onControl && focusEl) activate();
+    });
+  }
 
   /* Keep Back inside the app: a spare history entry absorbs the browser's own
      history navigation so we never fall out to the TV home screen. */
@@ -1350,6 +1346,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
     setTimeout(function () {
       $("#boot").classList.add("gone");
       $("#tv").classList.add("on");
+      if (TV_BROWSER) {
+        setTimeout(function () {
+          toast("Remote: 2 4 6 8 to move · 5 to select · Back to return");
+        }, 900);
+      }
       setTimeout(function () {
         var first = $(".btn.pri.f") || $(".card.f");
         if (first) setFocus(first, false);
