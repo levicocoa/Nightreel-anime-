@@ -11,7 +11,8 @@ OpenSubtitles v3 (captions), embed mirrors (vidfast / vidqueen / vidsrc) and
 ## Repo layout
 
 ```
-www/index.html          the whole app (CSS + HTML + JS in one file)
+www/index.html          the phone app (CSS + HTML + JS in one file)
+www/tv.html             the TV app — D-pad only, separate codebase
 capacitor.config.json   appId com.nightreel.anime, background #000000
 package.json            @capacitor/{core,ios,cli} pinned to 8.6.3
 codemagic.yaml          unsigned IPA workflow (mac_mini_m2, xcode: latest)
@@ -175,11 +176,55 @@ the TV's own volume is raised.
 * Skip Intro (+85 s), Prev/Next episode, Episodes drawer, touch lock, Fit/Fill, Next Up
   countdown overlay (last 30 s).
 
+## TV build (Titan OS)
+
+`www/tv.html` is a separate app for Philips Titan OS sets — the 65PUS7810/12
+included. It is deliberately not a responsive restyle of the phone app: a TV
+has no pointer, so the whole navigation model is different.
+
+- **D-pad spatial navigation.** One `.f` element carries `.focused` at a time;
+  arrows pick the nearest neighbour by centre distance with a lateral-drift
+  penalty. Focus auto-scrolls the rail and card tracks.
+- **Number-pad fallback.** Titan's TV browser turns the D-pad into a 4 px
+  pointer nudge and never delivers arrow keydowns, so `2/4/6/8` are remapped to
+  up/left/right/down and `5` to OK. A pointer-nudge listener does the same job
+  if the browser only sends mousemove.
+- **Back is trapped.** A spare `history` entry absorbs the browser's own Back so
+  the app never falls out to the TV home screen.
+- **Native HLS through hls.js.** Chromium 112 has MSE, so no AirPlay handoff is
+  needed — unlike on iOS, where MSE cannot be cast.
+- **Tabs:** Home, Browse, Search, My List, Settings. Home is a Crunchyroll-style
+  hero plus horizontal card rails.
+- Sharing the `nra:*` storage keys keeps the format identical to the phone app,
+  but the two run on different origins, so progress does **not** actually sync
+  between them.
+
+### Getting it onto the TV
+
+1. Publish `www/` somewhere over HTTPS. GitHub Pages is the obvious fit: enable
+   **Settings → Pages → Deploy from a branch**, then pick the branch and the
+   **`/docs`** folder — Pages only serves the repo root or `/docs`, so `www/`
+   is not directly selectable. Either move `tv.html` into `docs/`, or turn on
+   Pages for `/` and open `/www/tv.html`.
+   The URL looks like `https://<user>.github.io/<repo>/www/tv.html`.
+2. On the TV, open the **Internet Browser** app and load that URL. This works
+   immediately, with no account — the D-pad arrives as a mouse pointer, and the
+   number pad is mapped.
+3. For native key handling, use DevView: register at
+   <https://partners.titanos.tv>, request DevView access, add the URL to the
+   sandbox, then pair the TV by entering the code DevView shows under
+   *Device Management*.
+
+Titan OS does not support sideloading of any kind. A home-screen tile means
+submitting to the App Gallery (intake + QA, 2–4 weeks). See
+<https://docs.titanos.tv/devviewinstall>.
+
 ## Local checks
 
 ```bash
 python3 -c "import re,subprocess,tempfile,os,pathlib; s=pathlib.Path('www/index.html').read_text(); [subprocess.run(['node','--check',(lambda f:(f.write(b),f.close(),f.name)[2])(tempfile.NamedTemporaryFile('w',suffix='.js',delete=False))],check=True) for b in re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', s, re.S)]"
 npm install --no-save jsdom js-yaml && node scripts/smoke-test.mjs
+node scripts/tv-test.mjs          # 44 checks for www/tv.html
 npx --yes js-yaml codemagic.yaml
 npm install && npx cap add ios && npx cap sync ios
 python3 scripts/ios-patch.py && python3 scripts/ios-patch.py   # idempotency
