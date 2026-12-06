@@ -244,16 +244,28 @@ html,body,.f,.f *{cursor:none !important}
 #detail .ddesc{max-width:44vw;font-size:.94vw;line-height:1.6;color:#a9a9b6;margin:0 0 2.6vh;
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 #detail .dacts{display:flex;gap:.8vw;margin-bottom:4vh}
-.seasons{display:flex;gap:.6vw;margin-bottom:2vh;flex-wrap:wrap}
-.seasons .key.wide{height:2.9vw;font-size:.85vw}
-.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(17vw,1fr));gap:1vw;max-width:70vw}
+/* One bounded horizontal row: episode groups can run to 20 entries with very
+   long names, which wrapped into a wall of pills and shoved the episodes off
+   the bottom of the screen. */
+.seasons{
+  display:flex;gap:.5vw;margin-bottom:1vh;max-width:64vw;
+  overflow-x:auto;overflow-y:hidden;padding:.3vh 0 .8vh;
+}
+.seasons::-webkit-scrollbar{height:0}
+.seasons .key.wide{height:2.6vw;font-size:.8vw;flex:0 0 auto}
+.seasons .key.wide.on{background:var(--org);color:#0d0500}
+.seasonname{
+  font-size:.9vw;font-weight:700;color:#e8e8ef;margin:0 0 1.6vh;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;
+}
+.eps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8vw;max-width:64vw}
 .ep{
   display:flex;gap:.9vw;padding:1.1vh .9vw;border-radius:.55vw;
   background:rgba(255,255,255,.055);
   transition:transform .18s var(--ease),background .18s,box-shadow .18s;
   align-items:center;
 }
-.ep img{width:6.4vw;height:3.6vw;object-fit:cover;border-radius:.35vw;flex:0 0 auto;background:#15151e}
+.ep img{width:7.4vw;height:4.2vw;object-fit:cover;border-radius:.35vw;flex:0 0 auto;background:#15151e}
 .ep .txt{min-width:0}
 .ep b{display:block;font-size:.82vw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.4vw}
 .ep small{font-size:.7vw;color:#8b8b98;display:block;margin-top:.4vh}
@@ -437,6 +449,7 @@ html,body,.f,.f *{cursor:none !important}
         <p class="ddesc"></p>
         <div class="dacts"></div>
         <div class="seasons"></div>
+        <div class="seasonname"></div>
         <div class="eps"></div>
       </div>
     </section>
@@ -688,6 +701,9 @@ html,body,.f,.f *{cursor:none !important}
   var lockTried = false;
   function tryPointerLock() {
     if (lockTried) return;
+    /* Never in native D-pad mode: there is no visible cursor there anyway and
+       locking it would leave the remote doing nothing. */
+    if (!ptrMode) return;
     lockTried = true;
     var el = document.documentElement;
     if (!el.requestPointerLock) return;
@@ -708,8 +724,9 @@ html,body,.f,.f *{cursor:none !important}
   document.addEventListener("pointerlockchange", function () {
     if (!document.pointerLockElement) lockTried = false;
   });
-  addEventListener("click", tryPointerLock, { once: true });
-  addEventListener("keydown", tryPointerLock, { once: true });
+  /* Only a click, and only after the pointer has already shown it is being
+     used. Keydown must never arm it — that would lock out the remote. */
+  addEventListener("click", function () { if (sawKeyNav) return; tryPointerLock(); }, { once: true });
 
   /* Vivaldi applies cursor:none only after a move, so force one repaint of
      the cursor property once the page is up. */
@@ -792,15 +809,33 @@ html,body,.f,.f *{cursor:none !important}
     if (DEBUG) { $("#dbg").style.display = "block"; $("#dbg").textContent = "key: " + k + " / " + e.code; }
   });
 
-  /* Whatever the pointer lands on becomes the focused element. In Titan's
-     browser the remote's arrows move a real pointer, so this is the primary
-     input there; with a mouse it behaves like hover. Deliberately NOT
-     hijacking mousemove: scrolling the page under a stationary cursor makes
-     the two highlights disagree and feels broken. */
-  document.addEventListener("mouseover", function (e) {
-    var c = e.target.closest ? e.target.closest(".f") : null;
-    if (c) setFocus(c, false);
-  });
+  /* =========================================================
+     POINTER-MODE DETECTION
+     Titan's browser turns every remote arrow press into a real pointer move.
+     Hovering whatever the cursor passes over hijacks focus (it grabs cards on
+     the way past and swallows OK), so the cursor is NOT allowed to set focus.
+     Instead the movement itself is translated into one D-pad step per press.
+     A real mouse simply never crosses the threshold.
+     ========================================================= */
+  var ptrAccX = 0, ptrAccY = 0, ptrLast = 0, ptrMode = TV_BROWSER;
+
+  addEventListener("mousemove", function (e) {
+    var mx = e.movementX || 0, my = e.movementY || 0;
+    if (!mx && !my) return;
+    ptrAccX += mx;
+    ptrAccY += my;
+    var now = Date.now();
+    /* The browser has already moved its own cursor by the time this fires, so
+       compare against a small threshold rather than waiting for a real drag. */
+    if (Math.abs(ptrAccX) < 3 && Math.abs(ptrAccY) < 3) return;
+    if (now - ptrLast < 70) return;
+    var dir = Math.abs(ptrAccX) > Math.abs(ptrAccY)
+      ? (ptrAccX > 0 ? "right" : "left")
+      : (ptrAccY > 0 ? "down" : "up");
+    ptrAccX = 0; ptrAccY = 0; ptrLast = now;
+    ptrMode = true;
+    queueMove(dir);
+  }, { passive: true });
 
   /* The remote's OK button arrives as a click at the pointer position. If that
      lands on nothing (gap between cards, page margin) the press would be
@@ -1178,15 +1213,31 @@ html,body,.f,.f *{cursor:none !important}
   function paintSeasons(d) {
     var sc = $("#s-detail");
     var sb = $(".seasons", sc);
+    var list = (d.seasons || []).filter(function (s) { return s.season_number > 0; });
     sb.innerHTML = "";
-    (d.seasons || []).filter(function (s) { return s.season_number > 0; }).forEach(function (s) {
+
+    list.forEach(function (s) {
       var b = document.createElement("button");
-      b.className = "key wide f" + (s.season_number === curSeason ? " on" : "");
-      b.textContent = s.name;
-      if (s.season_number === curSeason) b.style.background = "rgba(244,117,33,.9)", b.style.color = "#0d0500";
-      b.addEventListener("click", function () { curSeason = s.season_number; paintSeasons(d); loadEps(d, s.season_number); });
+      var on = s.season_number === curSeason;
+      b.className = "key wide f" + (on ? " on" : "");
+      /* Short chip; the full arc name gets its own line so a show with 20
+         episode groups stays one readable row instead of a wall of pills. */
+      b.textContent = list.length > 1 ? "S" + s.season_number : "Episodes";
+      b.dataset.season = s.season_number;
+      b.title = s.name;
+      b.addEventListener("click", function () {
+        curSeason = s.season_number;
+        paintSeasons(d);
+        loadEps(d, curSeason);
+        var same = sb.querySelector('[data-season="' + s.season_number + '"]');
+        if (same) setFocus(same, false);
+      });
       sb.appendChild(b);
     });
+
+    var cur = list.filter(function (s) { return s.season_number === curSeason; })[0];
+    $(".seasonname", sc).textContent = cur ? cur.name : "";
+
     loadEps(d, curSeason);
   }
 

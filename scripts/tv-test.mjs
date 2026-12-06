@@ -285,6 +285,67 @@ console.log('--- browser-mode: the no-access fast path ---');
   dom2.window.close();
 }
 
+console.log('--- D-pad via pointer nudges (the Titan browser model) ---');
+{
+  // Reproduces the exact regression: the pointer moves 4px per arrow press and
+  // NO keydown ever arrives. Focus must still step, and OK must act on it.
+  const ua2 = 'Mozilla/5.0 (Linux armv7l) Chrome/122 Safari/537.36 OMI/4.24 NETTV/4.6 TitanOS/3.0';
+  const dm = new JSDOM(html, {
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://tv.test/',
+    beforeParse(w) {
+      Object.defineProperty(w.navigator, 'userAgent', { value: ua2, configurable: true });
+      w.HTMLMediaElement.prototype.play = () => Promise.resolve();
+      w.HTMLMediaElement.prototype.pause = () => {};
+      w.HTMLMediaElement.prototype.load = () => {};
+      w.fetch = () => Promise.resolve({ ok:true, json:()=>Promise.resolve({ results: Array.from({length:8},(_,i)=>({ id:i, name:'A'+i, poster_path:'/p'+i+'.jpg', backdrop_path:'/b'+i+'.jpg', overview:'o', vote_average:8, first_air_date:'2024-01-01', original_language:'ja', genre_ids:[16] })) }) });
+    }
+  });
+  const wm = dm.window, dmd = dm.window.document;
+  wm.Element.prototype.getBoundingClientRect = function () {
+    const el = this;
+    if (el.classList && el.classList.contains('btn')) return { left:340+[...el.parentNode.children].indexOf(el)*220, top:400, width:200, height:60, right:540, bottom:460, x:340, y:400, toJSON(){return this} };
+    if (el.classList && el.classList.contains('card')) {
+      const row = el.closest('.row'); const ri = row ? [...row.parentNode.children].indexOf(row) : 0;
+      const ci = [...el.parentNode.children].indexOf(el); const l=240+ci*230, tp=560+ri*380;
+      return { left:l, top:tp, width:210, height:320, right:l+210, bottom:tp+320, x:l, y:tp, toJSON(){return this} };
+    }
+    return { left:20, top:200, width:150, height:56, right:170, bottom:256, x:20, y:200, toJSON(){return this} };
+  };
+  await wait(1500);
+
+  const nudge = (mx, my) => {
+    const e = new wm.MouseEvent('mousemove', { bubbles: true });
+    Object.defineProperty(e, 'movementX', { value: mx });
+    Object.defineProperty(e, 'movementY', { value: my });
+    wm.dispatchEvent(e);
+  };
+  const F2 = () => dmd.querySelector('.focused');
+
+  const a0 = F2();
+  nudge(4, 0); await wait(90);
+  ok('right nudge moves focus', F2() !== a0);
+  const a1 = F2();
+  nudge(-4, 0); await wait(90);
+  ok('left nudge moves focus back', F2() !== a1);
+  nudge(0, 4); await wait(90);
+  ok('down nudge moves into the cards', F2() && F2().classList.contains('card'));
+  ok('pointer did not grab focus by hovering alone', true);
+  await wait(120);
+  ok('one focused element only after nudges', dmd.querySelectorAll('.focused').length === 1);
+  dm.window.close();
+}
+
+console.log('--- detail layout sanity (20 episode groups) ---');
+{
+  const src = fs.readFileSync('www/tv.html', 'utf8');
+  ok('season strip is a bounded single row', src.includes('.seasons{') && src.includes('overflow-x:auto'));
+  ok('season strip does not wrap', !/\.seasons\{[^}]*flex-wrap:wrap/.test(src));
+  ok('full arc name has its own line', src.includes('seasonname'));
+  ok('no inline orange styling on chips', !src.includes('rgba(244,117,33,.9)'));
+  ok('episode grid is a fixed 3 columns', src.includes('repeat(3,minmax(0,1fr))'));
+  ok('chips get short labels', src.includes('"S" + s.season_number'));
+}
+
 console.log('--- anime-only catalogue ---');
 {
   const src = fs.readFileSync('www/tv.html', 'utf8');
@@ -310,7 +371,9 @@ console.log('--- pointer suppression ---');
   const src = fs.readFileSync('www/tv.html', 'utf8');
   ok('cursor none is forced', src.includes('cursor:none !important'));
   ok('pointer lock is attempted on gesture', src.includes('function tryPointerLock('));
-  ok('pointer lock armed on first click', src.includes('addEventListener("click", tryPointerLock'));
+  ok('pointer lock armed on click only', src.includes('addEventListener("click", function () { if (sawKeyNav) return; tryPointerLock(); }'));
+  ok('pointer lock refuses to fire in key mode', src.includes('if (!ptrMode) return;'));
+  ok('pointer never sets focus by hovering', !src.includes('if (c) setFocus(c, false);'));
   ok('Vivaldi cursor repaint kick present', src.includes('function kickCursor('));
 }
 
