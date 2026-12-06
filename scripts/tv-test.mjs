@@ -168,7 +168,7 @@ console.log('--- detail ---');
 d.querySelector('#s-mylist .card').click(); await wait(900);
 ok('detail opens', d.getElementById('s-detail').classList.contains('active'));
 ok('detail has Play button focused', d.querySelector('#s-detail .btn.pri').classList.contains('focused'));
-ok('seasons rendered', d.querySelectorAll('#s-detail .seasons .key').length === 2);
+ok('seasons rendered', d.querySelectorAll('#s-detail .seasons .chip').length === 2);
 ok('episodes rendered', d.querySelectorAll('#s-detail .ep').length === 2);
 
 console.log('--- player ---');
@@ -285,6 +285,30 @@ console.log('--- browser-mode: the no-access fast path ---');
   dom2.window.close();
 }
 
+console.log('--- detail screen is a real two-column layout ---');
+{
+  const src = fs.readFileSync('www/tv.html', 'utf8');
+  ok('poster column exists', src.includes('dcol-l'));
+  ok('content column exists', src.includes('dcol-r'));
+  ok('facts panel exists', src.includes('dfacts'));
+  ok('detail body does not scroll the whole page', /#detail \.dc\{[^}]*overflow:hidden/.test(src));
+  ok('episode list scrolls on its own', src.includes('.epwrap{'));
+  ok('episode grid is fixed three columns', src.includes('repeat(3,minmax(0,1fr))'));
+  ok('season chips never wrap', !/\.seasons\{[^}]*flex-wrap/.test(src));
+}
+
+console.log('--- stream picker really probes ---');
+{
+  const src = fs.readFileSync('www/tv.html', 'utf8');
+  ok('quality is read from the manifest', src.includes('function probeHeight('));
+  ok('RESOLUTION tags parsed', src.includes('RESOLUTION='));
+  ok('ad hosts filtered', src.includes('var JUNK ='));
+  ok('queue is ranked by real height', src.includes('good.sort(function (a, b) { return b.height - a.height'));
+  ok('falls back to next source before failing', src.includes('if (queueIdx + 1 < playQueue.length)'));
+  ok('hls picks a start level, not the lowest', src.includes('startLevel: -1'));
+  ok('player shows the quality', src.includes('id="pqual"'));
+}
+
 console.log('--- D-pad via pointer nudges (the Titan browser model) ---');
 {
   // Reproduces the exact regression: the pointer moves 4px per arrow press and
@@ -341,7 +365,7 @@ console.log('--- detail layout sanity (20 episode groups) ---');
   ok('season strip is a bounded single row', src.includes('.seasons{') && src.includes('overflow-x:auto'));
   ok('season strip does not wrap', !/\.seasons\{[^}]*flex-wrap:wrap/.test(src));
   ok('full arc name has its own line', src.includes('seasonname'));
-  ok('no inline orange styling on chips', !src.includes('rgba(244,117,33,.9)'));
+  ok('no inline styling on chips', src.indexOf('b.style.background') < 0);
   ok('episode grid is a fixed 3 columns', src.includes('repeat(3,minmax(0,1fr))'));
   ok('chips get short labels', src.includes('"S" + s.season_number'));
 }
@@ -371,8 +395,8 @@ console.log('--- pointer suppression ---');
   const src = fs.readFileSync('www/tv.html', 'utf8');
   ok('cursor none is forced', src.includes('cursor:none !important'));
   ok('pointer lock is attempted on gesture', src.includes('function tryPointerLock('));
-  ok('pointer lock armed on click only', src.includes('addEventListener("click", function () { if (sawKeyNav) return; tryPointerLock(); }'));
-  ok('pointer lock refuses to fire in key mode', src.includes('if (!ptrMode) return;'));
+  ok('pointer lock retried on every gesture', src.includes('addEventListener("click", tryPointerLock'));
+  ok('cursor also auto-hides when idle', src.includes('idlePtr = setTimeout('));
   ok('pointer never sets focus by hovering', !src.includes('if (c) setFocus(c, false);'));
   ok('Vivaldi cursor repaint kick present', src.includes('function kickCursor('));
 }

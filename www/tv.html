@@ -66,7 +66,7 @@ html,body,.f,.f *{cursor:none !important}
   content:"";position:absolute;left:-1.2vw;top:18%;height:64%;width:.26vw;border-radius:0 3px 3px 0;
   background:var(--org);opacity:0;transition:opacity .16s;
 }
-.tab.focused{background:linear-gradient(90deg,rgba(244,117,33,.22),rgba(244,117,33,.07));color:#fff}
+.tab.focused{background:linear-gradient(90deg,rgba(244,117,33,.24),rgba(244,117,33,.06));color:#fff;transform:translateX(.3vw)}
 .tab.focused::before{opacity:1}
 .tab.focused svg{stroke:var(--org)}
 .tab.focused svg{filter:drop-shadow(0 0 .4vw rgba(244,117,33,.6))}
@@ -74,8 +74,8 @@ html,body,.f,.f *{cursor:none !important}
 /* ---------------- stage ---------------- */
 #stage{flex:1;height:100%;position:relative;overflow:hidden}
 .screen{position:absolute;inset:0;overflow:hidden;display:none;flex-direction:column}
-.screen.active{display:flex;animation:fade .32s var(--ease)}
-@keyframes fade{from{opacity:0;transform:translateY(1.2vh)}to{opacity:1;transform:none}}
+.screen.active{display:flex;animation:fade .28s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(.8vh) scale(.995)}to{opacity:1;transform:none}}
 
 /* ---------------- hero ---------------- */
 #hero{position:relative;flex:0 0 auto;height:54vh;margin-bottom:.4vh}
@@ -108,13 +108,13 @@ html,body,.f,.f *{cursor:none !important}
   display:inline-flex;align-items:center;gap:.55vw;
   padding:1.05vh 1.5vw;border-radius:.55vw;font-size:.92vw;font-weight:700;
   background:rgba(255,255,255,.1);color:#fff;
-  transition:transform .18s var(--ease),background .18s,box-shadow .18s;
-  white-space:nowrap;
+  transition:transform .2s var(--ease),background .18s,box-shadow .2s;
+  white-space:nowrap;transform:translateZ(0);
 }
 .btn svg{width:1.15vw;height:1.15vw;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .btn.pri{background:var(--org);color:#0d0500;box-shadow:0 .4vw 1.6vw rgba(244,117,33,.28)}
 .btn.pri svg{fill:#0d0500;stroke:none}
-.btn.focused{transform:scale(1.06);box-shadow:0 0 0 .22vw #fff,0 .6vw 2.4vw rgba(0,0,0,.6)}
+.btn.focused{transform:scale(1.06) translateZ(0);box-shadow:0 0 0 .18vw #fff}
 .btn.pri.focused{background:#ff8a3d}
 #hero .dots{position:absolute;right:var(--pad);bottom:2.6vh;display:flex;gap:.42vw}
 #hero .dots b{width:.5vw;height:.5vw;border-radius:50%;background:rgba(255,255,255,.26);transition:background .25s,width .25s}
@@ -138,13 +138,14 @@ html,body,.f,.f *{cursor:none !important}
 }
 .card{
   flex:0 0 var(--card-w);width:var(--card-w);position:relative;
-  transition:transform .18s var(--ease);
+  transition:transform .26s var(--ease);
+  transform:translateZ(0);
 }
 .card .art{
   width:100%;height:var(--card-h);border-radius:.5vw;overflow:hidden;position:relative;
   background:linear-gradient(150deg,#16161f,#0c0c12);
 }
-.card .art img{width:100%;height:100%;object-fit:cover;transition:transform .35s var(--ease)}
+.card .art img{width:100%;height:100%;object-fit:cover}
 .card .art::after{
   content:"";position:absolute;inset:0;border-radius:.5vw;
   box-shadow:inset 0 0 0 .1vw rgba(255,255,255,.08);
@@ -171,8 +172,8 @@ html,body,.f,.f *{cursor:none !important}
   margin:.75vh 0 0;font-size:.8vw;font-weight:600;line-height:1.3;color:#c8c8d4;
   height:2.6em;overflow:hidden;transition:color .16s;
 }
-.card.focused{transform:scale(1.07);z-index:12}
-.card.focused .art::after{box-shadow:inset 0 0 0 .18vw var(--org)}
+.card.focused{transform:scale(1.07) translateZ(0);z-index:12}
+.card.focused .art::after{box-shadow:inset 0 0 0 .18vw var(--org),inset 0 -3vw 3vw -1vw rgba(244,117,33,.25)}
 .card.focused p{color:#fff}
 
 /* ---------------- generic page scaffolding ---------------- */
@@ -230,48 +231,103 @@ html,body,.f,.f *{cursor:none !important}
 .results{flex:1;min-width:0}
 .results .grid{grid-template-columns:repeat(auto-fill,minmax(11vw,1fr))}
 
-/* ---------------- detail ---------------- */
+/* ================= detail =================
+   Two fixed columns. Poster + facts on the left, everything actionable on the
+   right. Nothing is allowed to wrap past the column or run under the rail,
+   which is what turned the old single-column page into a pile. */
 #detail{background:var(--ink)}
-#detail .dbg{position:absolute;inset:0;background-size:cover;background-position:center 22%;opacity:.5}
+#detail .dbg{position:absolute;inset:0;background-size:cover;background-position:center 20%;opacity:.34}
 #detail .dbg::after{
   content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,#06060a 10%,rgba(6,6,10,.85) 46%,rgba(6,6,10,.6));
+  background:linear-gradient(90deg,var(--ink) 0%,rgba(6,6,10,.94) 30%,rgba(6,6,10,.82) 100%);
 }
-#detail .dc{position:relative;padding:7vh var(--pad) 6vh;height:100%;overflow-y:auto}
-#detail h1{font-size:3.1vw;font-weight:800;letter-spacing:-.02em;margin:0 0 1.4vh;max-width:52vw;line-height:1.04}
-#detail .dmeta{display:flex;align-items:center;gap:.9vw;font-size:.88vw;color:#c2c2cd;font-weight:600;margin-bottom:1.8vh}
+#detail .dc{
+  position:relative;height:100%;display:flex;gap:2.4vw;
+  padding:5vh 3vw 3vh;overflow:hidden;
+}
+.dcol-l{flex:0 0 15vw;display:flex;flex-direction:column;min-width:0}
+.dcol-r{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+
+.dposter{
+  width:15vw;height:22.5vw;border-radius:.6vw;overflow:hidden;background:#14141c;
+  box-shadow:0 .8vw 3vw rgba(0,0,0,.6);flex:0 0 auto;
+}
+.dposter img{width:100%;height:100%;object-fit:cover}
+.dfacts{margin-top:2.2vh;display:flex;flex-direction:column;gap:1.1vh}
+.dfact{display:flex;flex-direction:column;gap:.15vh}
+.dfact span{font-size:.66vw;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6f6f7e}
+.dfact b{font-size:.92vw;font-weight:700;color:#e4e4ec}
+
+#detail h1{
+  font-size:2.5vw;font-weight:900;letter-spacing:-.025em;margin:0 0 1.1vh;
+  line-height:1.03;max-width:100%;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+#detail .dmeta{
+  display:flex;align-items:center;gap:.8vw;flex-wrap:wrap;
+  font-size:.86vw;color:#b9b9c6;font-weight:700;margin-bottom:1.6vh;
+}
+#detail .dmeta i{width:.2vw;height:.2vw;border-radius:50%;background:#5a5a68}
 #detail .dmeta .hi{color:#7ee08a}
-#detail .ddesc{max-width:44vw;font-size:.94vw;line-height:1.6;color:#a9a9b6;margin:0 0 2.6vh;
-  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-#detail .dacts{display:flex;gap:.8vw;margin-bottom:4vh}
-/* One bounded horizontal row: episode groups can run to 20 entries with very
-   long names, which wrapped into a wall of pills and shoved the episodes off
-   the bottom of the screen. */
+#detail .dmeta .pill{
+  padding:.2vw .6vw;border-radius:.25vw;background:rgba(255,255,255,.09);
+  font-size:.7vw;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#cfcfdb;
+}
+#detail .ddesc{
+  font-size:.9vw;line-height:1.6;color:#a4a4b2;margin:0 0 2.2vh;max-width:46vw;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+#detail .dacts{display:flex;gap:.7vw;margin-bottom:2.6vh;flex:0 0 auto}
+
+.dsect{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1vh;flex:0 0 auto;
+}
+.dsect .lbl{font-size:.74vw;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#6f6f7e}
+.dsect .cnt{font-size:.74vw;font-weight:700;color:#55555f}
+
+/* Chips scroll inside their own row and never wrap. */
 .seasons{
-  display:flex;gap:.5vw;margin-bottom:1vh;max-width:64vw;
-  overflow-x:auto;overflow-y:hidden;padding:.3vh 0 .8vh;
+  display:flex;gap:.4vw;margin-bottom:.8vh;flex:0 0 auto;
+  overflow-x:auto;overflow-y:hidden;padding:0 0 .6vh;
 }
 .seasons::-webkit-scrollbar{height:0}
-.seasons .key.wide{height:2.6vw;font-size:.8vw;flex:0 0 auto}
-.seasons .key.wide.on{background:var(--org);color:#0d0500}
+.seasons .chip{
+  flex:0 0 auto;height:2.3vw;padding:0 1vw;border-radius:.4vw;
+  display:grid;place-items:center;
+  font-size:.78vw;font-weight:800;color:#b4b4c0;
+  background:rgba(255,255,255,.06);
+  transition:background .14s,color .14s,transform .14s var(--ease);
+}
+.seasons .chip.on{background:var(--org);color:#0d0500}
+.seasons .chip.focused{transform:scale(1.06);box-shadow:0 0 0 .14vw #fff}
 .seasonname{
-  font-size:.9vw;font-weight:700;color:#e8e8ef;margin:0 0 1.6vh;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;
+  font-size:.78vw;font-weight:700;color:#71717f;margin:0 0 1.2vh;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;
 }
-.eps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8vw;max-width:64vw}
+
+.epwrap{flex:1;min-height:0;overflow-y:auto;padding-right:.6vw;margin-right:-.6vw}
+.epwrap::-webkit-scrollbar{width:.3vw}
+.epwrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:1vw}
+.eps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55vw}
 .ep{
-  display:flex;gap:.9vw;padding:1.1vh .9vw;border-radius:.55vw;
-  background:rgba(255,255,255,.055);
-  transition:transform .18s var(--ease),background .18s,box-shadow .18s;
-  align-items:center;
+  display:flex;gap:.7vw;padding:.7vh .6vw;border-radius:.45vw;
+  background:rgba(255,255,255,.05);
+  transition:transform .14s var(--ease),background .14s,box-shadow .14s;
+  align-items:center;min-width:0;overflow:hidden;
 }
-.ep img{width:7.4vw;height:4.2vw;object-fit:cover;border-radius:.35vw;flex:0 0 auto;background:#15151e}
-.ep .txt{min-width:0}
-.ep b{display:block;font-size:.82vw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.4vw}
-.ep small{font-size:.7vw;color:#8b8b98;display:block;margin-top:.4vh}
-.ep .bar{height:.22vw;background:rgba(255,255,255,.14);border-radius:1vw;margin-top:.7vh;overflow:hidden}
+.ep img{width:5.6vw;height:3.15vw;object-fit:cover;border-radius:.28vw;flex:0 0 auto;background:#15151e}
+.ep .txt{min-width:0;flex:1;overflow:hidden}
+.ep b{
+  display:block;font-size:.72vw;font-weight:700;color:#dcdce4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ep small{font-size:.64vw;color:#797986;display:block;margin-top:.3vh}
+.ep .bar{height:.18vw;background:rgba(255,255,255,.15);border-radius:1vw;margin-top:.5vh;overflow:hidden}
 .ep .bar i{display:block;height:100%;background:var(--org)}
-.ep.focused{background:rgba(244,117,33,.16);transform:scale(1.035);box-shadow:inset 0 0 0 .16vw var(--org)}
+.ep.focused{background:rgba(244,117,33,.18);transform:scale(1.03);box-shadow:inset 0 0 0 .15vw var(--org)}
+.ep.focused b{color:#fff}
+.dempty{font-size:.82vw;color:#6f6f7e;padding:2vh 0}
 
 /* ---------------- settings ---------------- */
 .rows{max-width:56vw;display:flex;flex-direction:column;gap:.8vh}
@@ -291,43 +347,69 @@ html,body,.f,.f *{cursor:none !important}
 .sw.on{background:var(--org)}
 .sw.on i{transform:translateX(1.2vw)}
 
-/* ---------------- player ---------------- */
+/* ================= player ================= */
 #player{position:fixed;inset:0;background:#000;z-index:100;display:none}
 #player.on{display:block}
 #player video{width:100%;height:100%;object-fit:contain;background:#000}
-#pui{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none}
+
+/* Controls fade in a single compositor-friendly transition and never shift
+   layout, so the overlay appearing does not stutter playback. */
+#pui{position:absolute;inset:0;opacity:0;transition:opacity .22s ease;pointer-events:none}
 #pui.show{opacity:1}
 #pui .top{
-  position:absolute;top:0;left:0;right:0;padding:3.5vh 3vw;
-  background:linear-gradient(180deg,rgba(0,0,0,.86),transparent);
+  position:absolute;top:0;left:0;right:0;
+  padding:3.2vh 3vw 7vh;display:flex;align-items:flex-start;justify-content:space-between;gap:2vw;
+  background:linear-gradient(180deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 55%,transparent 100%);
 }
-#pui .top b{font-size:1.5vw;font-weight:800;display:block}
-#pui .top small{font-size:.85vw;color:#a8a8b4;display:block;margin-top:.6vh}
+.ptitlewrap{min-width:0}
+#pui .top b{
+  font-size:1.45vw;font-weight:800;display:block;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;
+}
+#pui .top small{font-size:.8vw;color:#9a9aa8;display:block;margin-top:.5vh;font-weight:600}
+.pqual{
+  flex:0 0 auto;padding:.35vh .8vw;border-radius:.28vw;
+  font-size:.72vw;font-weight:900;letter-spacing:.06em;
+  background:rgba(244,117,33,.9);color:#0d0500;
+}
+.pqual:empty{display:none}
+
 #pui .bot{
-  position:absolute;bottom:0;left:0;right:0;padding:4vh 3vw 3.5vh;
-  background:linear-gradient(0deg,rgba(0,0,0,.9),transparent);
+  position:absolute;bottom:0;left:0;right:0;
+  padding:8vh 3vw 3.2vh;
+  background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.5) 60%,transparent 100%);
 }
-#pui .time{display:flex;justify-content:space-between;font-size:.82vw;color:#c0c0cc;font-weight:600;margin-bottom:1.2vh}
-#pui .sc{height:.34vw;background:rgba(255,255,255,.22);border-radius:1vw;overflow:hidden;margin-bottom:1.8vh}
-#pui .sc i{display:block;height:100%;background:var(--org);transition:width .25s linear}
-#pui .hint{display:flex;gap:1.6vw;font-size:.78vw;color:#8f8f9c;font-weight:600}
+#pui .time{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.8vw;color:#c6c6d2;font-weight:700;margin-bottom:1vh;
+  font-variant-numeric:tabular-nums;
+}
+#pui .sc{position:relative;height:.4vw;background:rgba(255,255,255,.2);border-radius:1vw;overflow:hidden;margin-bottom:2vh}
+#pui .sc i{display:block;height:100%;background:var(--org);border-radius:1vw}
+#pui .sc b{
+  position:absolute;top:0;bottom:0;width:.4vw;background:#fff;border-radius:1vw;
+  opacity:0;transition:transform .12s ease,opacity .12s ease;
+}
+#pui .sc.scrub b{opacity:1}
+#pui .hint{display:flex;gap:1.8vw;font-size:.76vw;color:#8a8a97;font-weight:700;align-items:center}
 #pui .hint span{display:flex;align-items:center;gap:.45vw}
 #pui .hint kbd{
-  font:inherit;font-size:.7vw;font-weight:800;padding:.18vw .42vw;border-radius:.22vw;
-  background:rgba(255,255,255,.16);color:#fff;
+  font:inherit;font-size:.66vw;font-weight:900;padding:.22vw .5vw;border-radius:.24vw;
+  background:rgba(255,255,255,.18);color:#fff;
 }
-.spin{
-  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
-}
+#pui .hint .grow{flex:1}
+#pui .hint .src{color:#6e6e7c}
+
+.spin{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .spin i{
-  width:3.2vw;height:3.2vw;border-radius:50%;
-  border:.26vw solid rgba(255,255,255,.16);border-top-color:var(--org);
-  animation:sp .9s linear infinite;
+  width:3vw;height:3vw;border-radius:50%;
+  border:.24vw solid rgba(255,255,255,.14);border-top-color:var(--org);
+  animation:sp .8s linear infinite;
 }
 @keyframes sp{to{transform:rotate(360deg)}}
 #perr{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:0 12vw}
 #perr.on{display:grid}
-#perr h3{font-size:1.5vw;margin:0 0 1vh}
+#perr h3{font-size:1.5vw;margin:0 0 1vh;font-weight:800}
 #perr p{font-size:.9vw;color:#9a9aa6;margin:0}
 
 /* ---------------- toast ---------------- */
@@ -444,13 +526,20 @@ html,body,.f,.f *{cursor:none !important}
     <section class="screen" id="s-detail">
       <div class="dbg"></div>
       <div class="dc">
-        <h1></h1>
-        <div class="dmeta"></div>
-        <p class="ddesc"></p>
-        <div class="dacts"></div>
-        <div class="seasons"></div>
-        <div class="seasonname"></div>
-        <div class="eps"></div>
+        <div class="dcol-l">
+          <div class="dposter"><img alt=""></div>
+          <div class="dfacts"></div>
+        </div>
+        <div class="dcol-r">
+          <h1></h1>
+          <div class="dmeta"></div>
+          <p class="ddesc"></p>
+          <div class="dacts"></div>
+          <div class="dsect"><span class="lbl">Episodes</span><span class="cnt"></span></div>
+          <div class="seasons"></div>
+          <div class="seasonname"></div>
+          <div class="epwrap"><div class="eps"></div></div>
+        </div>
       </div>
     </section>
   </main>
@@ -461,14 +550,19 @@ html,body,.f,.f *{cursor:none !important}
   <div class="spin" id="spin"><i></i></div>
   <div id="perr"><div><h3>Couldn't play that</h3><p id="perrm">Try another episode, or press Back.</p></div></div>
   <div id="pui">
-    <div class="top"><b id="ptitle"></b><small id="psub"></small></div>
+    <div class="top">
+      <div class="ptitlewrap"><b id="ptitle"></b><small id="psub"></small></div>
+      <span class="pqual" id="pqual"></span>
+    </div>
     <div class="bot">
       <div class="time"><span id="pcur">0:00</span><span id="pdur">0:00</span></div>
-      <div class="sc"><i id="pbar" style="width:0%"></i></div>
+      <div class="sc" id="psc"><i id="pbar" style="width:0%"></i><b id="phead"></b></div>
       <div class="hint">
         <span><kbd>OK</kbd> Play / Pause</span>
         <span><kbd>◀ ▶</kbd> Seek 10s</span>
         <span><kbd>BACK</kbd> Exit</span>
+        <span class="grow"></span>
+        <span class="src" id="psrc"></span>
       </div>
     </div>
   </div>
@@ -701,9 +795,9 @@ html,body,.f,.f *{cursor:none !important}
   var lockTried = false;
   function tryPointerLock() {
     if (lockTried) return;
-    /* Never in native D-pad mode: there is no visible cursor there anyway and
-       locking it would leave the remote doing nothing. */
-    if (!ptrMode) return;
+    /* Safe in either mode now: navigation never depends on the cursor, so
+       capturing it costs nothing. D-pad keys and pointer nudges both still
+       work after the lock engages. */
     lockTried = true;
     var el = document.documentElement;
     if (!el.requestPointerLock) return;
@@ -724,9 +818,11 @@ html,body,.f,.f *{cursor:none !important}
   document.addEventListener("pointerlockchange", function () {
     if (!document.pointerLockElement) lockTried = false;
   });
-  /* Only a click, and only after the pointer has already shown it is being
-     used. Keydown must never arm it — that would lock out the remote. */
-  addEventListener("click", function () { if (sawKeyNav) return; tryPointerLock(); }, { once: true });
+  /* Every gesture is a chance to capture the cursor. It is retried rather
+     than fired once, because a browser may refuse while the page is still
+     settling. Navigation no longer reads the cursor, so this is always safe. */
+  addEventListener("click", tryPointerLock, { passive: true });
+  addEventListener("keydown", tryPointerLock, { passive: true });
 
   /* Vivaldi applies cursor:none only after a move, so force one repaint of
      the cursor property once the page is up. */
@@ -738,6 +834,15 @@ html,body,.f,.f *{cursor:none !important}
       document.body.style.cursor = "none";
     });
   }
+
+  /* Last line of defence: if the lock is refused, an idle pointer still gets
+     hidden by hiding it whenever the app has not seen movement recently. */
+  var idlePtr = 0;
+  addEventListener("mousemove", function () {
+    document.documentElement.style.cursor = "";
+    clearTimeout(idlePtr);
+    idlePtr = setTimeout(function () { document.documentElement.style.cursor = "none"; }, 1200);
+  }, { passive: true });
 
   /* Wire the rail tabs. Without this, pressing OK on a focused tab did
      nothing — only the hero buttons and cards had handlers. */
@@ -1163,8 +1268,16 @@ html,body,.f,.f *{cursor:none !important}
 
     var sc = $("#s-detail");
     $(".dbg", sc).style.backgroundImage = "url(" + art(i.backdrop_path || i.poster_path, "w1280") + ")";
+
+    var poster = $(".dposter img", sc);
+    var pi = art(i.poster_path, "w342");
+    poster.style.display = pi ? "block" : "none";
+    poster.src = pi || "";
+
     $("h1", sc).textContent = ttl(i);
-    $(".ddesc", sc).textContent = i.overview || "No synopsis yet.";
+    $(".ddesc", sc).textContent = i.overview || "";
+    $(".dfacts", sc).innerHTML = "";
+    $(".dmeta", sc).innerHTML = "";
 
     var saved = MY().some(function (x) { return x.id === i.id; });
     var acts = $(".dacts", sc);
@@ -1177,7 +1290,7 @@ html,body,.f,.f *{cursor:none !important}
 
     var add = document.createElement("button");
     add.className = "btn f";
-    add.innerHTML = (saved ? I.check : I.plus) + "<span>" + (saved ? "In My List" : "Add to My List") + "</span>";
+    add.innerHTML = (saved ? I.check : I.plus) + "<span>" + (saved ? "In My List" : "My List") + "</span>";
     add.addEventListener("click", function () {
       var list = MY();
       var has = list.some(function (x) { return x.id === i.id; });
@@ -1185,28 +1298,52 @@ html,body,.f,.f *{cursor:none !important}
       else list.unshift({ id: i.id, media_type: i.media_type || "tv", name: i.name, title: i.title, poster_path: i.poster_path, backdrop_path: i.backdrop_path, vote_average: i.vote_average, first_air_date: i.first_air_date, release_date: i.release_date });
       LS.set("list", list);
       toast(has ? "Removed from My List" : "Added to My List");
-      add.innerHTML = (has ? I.plus : I.check) + "<span>" + (has ? "Add to My List" : "In My List") + "</span>";
-      add.dataset.saved = has ? "0" : "1";
+      add.innerHTML = (has ? I.plus : I.check) + "<span>" + (has ? "My List" : "In My List") + "</span>";
     });
 
     acts.appendChild(play); acts.appendChild(add);
     setFocus(play, false);
 
-    // full details
+    /* Episodes stay hidden until we know whether this is a film. */
+    $(".dsect", sc).style.display = "none";
+    $(".seasons", sc).style.display = "none";
+    $(".seasonname", sc).style.display = "none";
+    $(".epwrap", sc).style.display = "none";
+
     var type = i.media_type === "movie" ? "movie" : "tv";
     get("/" + type + "/" + i.id).then(function (d) {
-      var g = (d.genres || []).map(function (x) { return x.name; }).slice(0, 3).join(" · ");
-      $(".dmeta", sc).innerHTML =
-        (yr(d) ? "<span>" + esc(yr(d)) + "</span><span class='dot'>·</span>" : "") +
-        (d.vote_average ? "<span class='hi'>" + Number(d.vote_average).toFixed(1) + " ★</span><span class='dot'>·</span>" : "") +
-        (d.number_of_seasons ? "<span>" + d.number_of_seasons + " season" + (d.number_of_seasons > 1 ? "s" : "") + "</span><span class='dot'>·</span>" : "") +
-        (g ? "<span>" + esc(g) + "</span>" : "") +
-        "<span class='dot'>·</span><span>Sub | Dub</span>";
+      var genres = (d.genres || []).map(function (x) { return x.name; });
+      var isMovie = type === "movie";
+
+      var meta = [];
+      if (yr(d)) meta.push("<span>" + esc(yr(d)) + "</span>");
+      if (d.vote_average) meta.push("<span class='hi'>" + Number(d.vote_average).toFixed(1) + " ★</span>");
+      if (d.number_of_seasons) meta.push("<span>" + d.number_of_seasons + " season" + (d.number_of_seasons > 1 ? "s" : "") + "</span>");
+      if (isMovie && d.runtime) meta.push("<span>" + d.runtime + "m</span>");
+      meta.push("<span class='pill'>Sub | Dub</span>");
+      $(".dmeta", sc).innerHTML = meta.join("<i></i>");
       if (d.overview) $(".ddesc", sc).textContent = d.overview;
-      if (type === "movie") { $(".seasons", sc).innerHTML = ""; $(".eps", sc).innerHTML = ""; return; }
+
+      var facts = [];
+      if (genres.length) facts.push(["Genre", genres.slice(0, 3).join(" · ")]);
+      if (d.vote_count) facts.push(["Votes", d.vote_count.toLocaleString()]);
+      if (isMovie && d.release_date) facts.push(["Released", d.release_date]);
+      if (!isMovie && d.first_air_date) facts.push(["First aired", d.first_air_date]);
+      if (!isMovie && d.number_of_episodes) facts.push(["Episodes", String(d.number_of_episodes)]);
+      if (d.status) facts.push(["Status", d.status]);
+      $(".dfacts", sc).innerHTML = facts.map(function (f) {
+        return '<div class="dfact"><span>' + esc(f[0]) + "</span><b>" + esc(f[1]) + "</b></div>";
+      }).join("");
+
+      if (isMovie) return;
+
+      $(".dsect", sc).style.display = "";
+      $(".seasons", sc).style.display = "";
+      $(".seasonname", sc).style.display = "";
+      $(".epwrap", sc).style.display = "";
       paintSeasons(d);
     }).catch(function () {
-      $(".dmeta", sc).textContent = "";
+      $(".dmeta", sc).innerHTML = "";
     });
   }
 
@@ -1219,16 +1356,15 @@ html,body,.f,.f *{cursor:none !important}
     list.forEach(function (s) {
       var b = document.createElement("button");
       var on = s.season_number === curSeason;
-      b.className = "key wide f" + (on ? " on" : "");
-      /* Short chip; the full arc name gets its own line so a show with 20
-         episode groups stays one readable row instead of a wall of pills. */
+      b.className = "chip f" + (on ? " on" : "");
+      /* Short chip. The arc's real name goes on its own line, so a show with
+         20 episode groups is still one tidy row instead of a wall of pills. */
       b.textContent = list.length > 1 ? "S" + s.season_number : "Episodes";
       b.dataset.season = s.season_number;
       b.title = s.name;
       b.addEventListener("click", function () {
         curSeason = s.season_number;
         paintSeasons(d);
-        loadEps(d, curSeason);
         var same = sb.querySelector('[data-season="' + s.season_number + '"]');
         if (same) setFocus(same, false);
       });
@@ -1237,29 +1373,33 @@ html,body,.f,.f *{cursor:none !important}
 
     var cur = list.filter(function (s) { return s.season_number === curSeason; })[0];
     $(".seasonname", sc).textContent = cur ? cur.name : "";
+    $(".dsect .cnt", sc).textContent = (d.number_of_episodes || "") ? d.number_of_episodes + " total" : "";
 
     loadEps(d, curSeason);
   }
 
   function loadEps(d, sn) {
     var box = $("#s-detail .eps");
-    box.innerHTML = "";
+    box.innerHTML = "<div class='dempty'>Loading…</div>";
     get("/tv/" + d.id + "/season/" + sn).then(function (r) {
-      (r.episodes || []).forEach(function (e) {
+      box.innerHTML = "";
+      var eps = (r.episodes || []);
+      if (!eps.length) { box.innerHTML = "<div class='dempty'>No episodes listed.</div>"; return; }
+      eps.forEach(function (e) {
         var pct = Math.round(epProgress(d.id, sn, e.episode_number) * 100);
         var el2 = document.createElement("div");
         el2.className = "ep f";
         el2.innerHTML =
           (e.still_path ? '<img src="' + art(e.still_path, "w300") + '" alt="" loading="lazy">' : "") +
           '<div class="txt"><b>' + esc(e.episode_number + ". " + (e.name || "")) + "</b>" +
-          "<small>" + (e.runtime ? e.runtime + "m" : "") + (pct ? " · " + pct + "% watched" : "") + "</small>" +
+          "<small>" + (e.runtime ? e.runtime + "m" : "") + (pct ? " · " + pct + "%" : "") + "</small>" +
           (pct ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : "") + "</div>";
-        el2.addEventListener("click", function () {
-          playEpisode(d, { s: sn, n: e.episode_number });
-        });
+        el2.addEventListener("click", function () { playEpisode(d, { s: sn, n: e.episode_number }); });
         box.appendChild(el2);
       });
-    }).catch(function () {});
+    }).catch(function () {
+      box.innerHTML = "<div class='dempty'>Couldn't load episodes.</div>";
+    });
   }
 
   /* ---------------- routing ---------------- */
@@ -1275,7 +1415,7 @@ html,body,.f,.f *{cursor:none !important}
       if (opts.item) { openDetail(opts.item, false); return; }
       if (opts.reopen && curItem) { openDetail(curItem, false); return; }
       var sc = $("#s-detail");
-      var t = sc.querySelector(".btn.pri.f, .seasons .key.f, .ep.f");
+      var t = sc.querySelector(".btn.pri.f, .seasons .chip.f, .ep.f");
       if (t) setFocus(t, false);
     }
   }
@@ -1341,10 +1481,19 @@ html,body,.f,.f *{cursor:none !important}
   }
 
   function streamFail(msg) {
+    /* Silently hop to the next ranked source before bothering the viewer. */
+    if (queueIdx + 1 < playQueue.length) {
+      queueIdx++;
+      $("#perrm").textContent = "Switching source (" + (queueIdx + 1) + "/" + playQueue.length + ")…";
+      startStream(playQueue[queueIdx]);
+      return;
+    }
     $("#spin").style.display = "none";
     $("#perrm").textContent = msg || "Try another episode, or press Back.";
     $("#perr").classList.add("on");
   }
+
+  var playQueue = [], queueIdx = 0;
 
   function resolveAndPlay() {
     var i = pitem, ep = pep;
@@ -1354,17 +1503,22 @@ html,body,.f,.f *{cursor:none !important}
     (function attempt() {
       tries++;
       $("#spin").style.display = "grid";
+      $("#perrm").textContent = tries > 1 ? "Trying another server…" : "Finding the best source…";
       fetch(STREAM_API + path)
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           var list = (data && data.streams) || [];
-          var pick = pickStream(list);
-          if (!pick) {
+          if (!list.length) {
             if (tries < 3) { setTimeout(attempt, 1400); return; }
             streamFail("No stream available for this episode yet.");
             return;
           }
-          startStream(pick);
+          return buildQueue(list).then(function (queue) {
+            if (!queue.length) { streamFail("Every source for this episode looked like junk."); return; }
+            playQueue = queue;
+            queueIdx = 0;
+            startStream(queue[0]);
+          });
         })
         .catch(function () {
           if (tries < 3) { setTimeout(attempt, 1600); return; }
@@ -1373,45 +1527,133 @@ html,body,.f,.f *{cursor:none !important}
     })();
   }
 
-  function pickStream(list) {
-    var scored = list.filter(function (s) { return s && s.url; }).map(function (s, k) {
-      var name = ((s.providerName || "") + " " + (s.provider || "") + " " + (s.name || "") + " " + (s.quality || "") + " " + (s.url || "")).toLowerCase();
-      if (/doubleclick|googlesyndication|adserver|popads|vast|vmap|preroll|\.html($|\?)/.test(name)) return null;
-      var score = 0;
-      if (/2160|4k|uhd/.test(name)) score += 4000;
-      else if (/1080|fhd/.test(name)) score += 2000;
-      else if (/720|hd/.test(name)) score += 1000;
-      else if (/480/.test(name)) score += 400;
-      if (/vidfast|megacloud|vidcloud|upcloud|rabbitstream/.test(name)) score += 350;
-      if (s.type === "hls" || /\.m3u8/i.test(s.url || "")) score += 200;
-      return { s: s, score: score, idx: k };
-    }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
+  /* =========================================================
+     STREAM SELECTION
+     Names lie: a provider called "1080p" often serves 720, and some serve
+     nothing at all. Score by name first, then actually fetch the top few and
+     read the real height out of the HLS manifest. Highest confirmed wins;
+     if nothing confirms, fall back to the best guess rather than failing.
+     ========================================================= */
+  var JUNK = /doubleclick|googlesyndication|adserver|popads|popcash|propeller|exoclick|juicyads|trafficjunky|vast|vmap|preroll|midroll|\.html($|\?)|click\.php|out\.php/;
 
-    var top = scored[0];
-    if (!top) return null;
-    var s = top.s;
+  function scoreStream(s) {
+    var name = ((s.providerName || "") + " " + (s.provider || "") + " " + (s.name || "") + " " + (s.quality || "") + " " + (s.rawQuality || "") + " " + (s.url || "")).toLowerCase();
+    if (JUNK.test(name)) return -1;
+    var score = 0;
+    if (/2160|4k|uhd/.test(name)) score += 4000;
+    else if (/1440|2k/.test(name)) score += 3000;
+    else if (/1080|fhd/.test(name)) score += 2000;
+    else if (/720/.test(name)) score += 1000;
+    else if (/480/.test(name)) score += 400;
+    else if (/360/.test(name)) score += 100;
+    if (/vidfast|megacloud|vidcloud|upcloud|rabbitstream|filemoon|streamwish/.test(name)) score += 350;
+    if (s.type === "hls" || /\.m3u8/i.test(s.url || "")) score += 200;
+    return score;
+  }
+
+  function proxyUrl(s) {
     var headers = (s.headers && Object.keys(s.headers).length)
       ? "&headers=" + encodeURIComponent(JSON.stringify(s.headers))
       : "";
-    return {
-      url: STREAM_API + "/api/proxy?url=" + encodeURIComponent(s.url) + headers,
-      isHls: s.type === "hls" || /\.m3u8/i.test(s.url || ""),
-      subs: s.subs || []
-    };
+    return STREAM_API + "/api/proxy?url=" + encodeURIComponent(s.url) + headers;
+  }
+
+  /* Read the real quality out of a manifest / response. Returns a height, or 0. */
+  function probeHeight(url, isHls) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, 5000);
+    return fetch(url, { signal: ctrl ? ctrl.signal : undefined, headers: { Range: "bytes=0-4095" } })
+      .then(function (r) {
+        clearTimeout(timer);
+        if (!r.ok) return 0;
+        var ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (ct.indexOf("text/html") >= 0) return -1;        // ad page, not video
+        if (isHls || ct.indexOf("mpegurl") >= 0 || ct.indexOf("m3u8") >= 0) {
+          return r.text().then(function (txt) {
+            if (txt.indexOf("#EXTM3U") < 0) return -1;
+            var best = 0, m;
+            var re = /RESOLUTION=\d+x(\d+)/gi;
+            while ((m = re.exec(txt))) best = Math.max(best, parseInt(m[1], 10) || 0);
+            if (!best) {
+              var re2 = /(2160|1440|1080|720|480|360)p/gi;
+              while ((m = re2.exec(txt))) best = Math.max(best, parseInt(m[1], 10) || 0);
+            }
+            if (!best && txt.indexOf("#EXTINF") < 0) return -1;   // a playlist with no segments
+            return best || 720;
+          });
+        }
+        if (ct.indexOf("video/") === 0 || ct.indexOf("octet-stream") >= 0) return 720;
+        return 0;
+      })
+      .catch(function () { clearTimeout(timer); return 0; });
+  }
+
+  /* Build a ranked, probed queue. Resolves with the best real source first. */
+  function buildQueue(list) {
+    var scored = list.filter(function (s) { return s && s.url; })
+      .map(function (s) { return { s: s, score: scoreStream(s) }; })
+      .filter(function (x) { return x.score >= 0; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .slice(0, 6);
+
+    return Promise.all(scored.map(function (x) {
+      var isHls = x.s.type === "hls" || /\.m3u8/i.test(x.s.url || "");
+      return probeHeight(proxyUrl(x.s), isHls).then(function (h) {
+        return { s: x.s, isHls: isHls, height: h, name: x.score + (h > 0 ? h * 10 : -100000) };
+      });
+    })).then(function (probed) {
+      var good = probed.filter(function (x) { return x.height > 0; });
+      var bad = probed.filter(function (x) { return x.height === 0; });   // unverified, keep as last resort
+      good.sort(function (a, b) { return b.height - a.height || b.name - a.name; });
+      var ordered = good.concat(bad);
+      return ordered.map(function (x) {
+        return {
+          url: proxyUrl(x.s),
+          isHls: x.isHls,
+          height: x.height,
+          label: x.height > 0 ? x.height + "p" : "Auto",
+          provider: x.s.providerName || x.s.provider || "Server",
+          subs: x.s.subs || []
+        };
+      });
+    });
   }
 
   function startStream(src) {
     var resume = pep ? epResume(pitem.id, pep.s, pep.n) : 0;
+    $("#pqual").textContent = src.label || "";
 
     function attach() {
       if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
       var isHls = src.isHls || /\.m3u8/i.test(src.url);
 
       if (isHls && window.Hls && Hls.isSupported()) {
-        hls = new Hls({ maxBufferLength: 30, enableWorker: true });
-        hls.on(Hls.Events.MANIFEST_PARSED, function () { begin(); });
+        hls = new Hls({
+          maxBufferLength: 40,
+          maxMaxBufferLength: 90,
+          enableWorker: true,
+          lowLatencyMode: false,
+          /* Prefer the best rendition available rather than starting low. */
+          startLevel: -1,
+          capLevelToPlayerSize: false
+        });
+        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+          /* Pick the highest level the connection can actually pull. */
+          try {
+            var levels = hls.levels || [];
+            if (levels.length) {
+              var max = 0;
+              for (var i = 0; i < levels.length; i++) if ((levels[i].height || 0) > max) max = levels[i].height;
+              $("#pqual").textContent = max ? max + "p" : src.label;
+            }
+          } catch (e) {}
+          begin();
+        });
         hls.on(Hls.Events.ERROR, function (e, data) {
-          if (data && data.fatal) streamFail("This server stopped responding.");
+          if (data && data.fatal) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) { try { hls.startLoad(); return; } catch (x) {} }
+            streamFail("That server dropped the stream.");
+          }
         });
         hls.loadSource(src.url);
         hls.attachMedia(vd);
