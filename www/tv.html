@@ -17,19 +17,22 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   color:#fff;-webkit-font-smoothing:antialiased;
   font-size:1vw;               /* ~19px on a 1920 panel */
-  cursor:none;                 /* it's a TV; the pointer is noise */
+  cursor:none !important;      /* it's a TV; the pointer is noise */
 }
 img{display:block;border:0}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none}
+html,body,.f,.f *{cursor:none !important}
 ::-webkit-scrollbar{width:0;height:0}
 
 :root{
   --org:#f47521;
-  --ink:#06060a;
-  --card-w:14.2vw;
-  --card-h:21.3vw;
-  --rail:12vw;
-  --pad:3.4vw;
+  --org-dim:#b8551a;
+  --ink:#08080c;
+  --ink-2:#111118;
+  --card-w:13vw;
+  --card-h:19.5vw;
+  --rail:9.4vw;
+  --pad:3.2vw;
   --ease:cubic-bezier(.22,.61,.36,1);
 }
 
@@ -44,7 +47,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
   padding:0 1.2vw;position:relative;z-index:40;
   background:linear-gradient(90deg,rgba(6,6,10,.96),rgba(6,6,10,.75) 70%,transparent);
 }
-.brand{display:flex;align-items:center;gap:.7vw;padding:0 .9vw;margin-bottom:2.2vh}
+.brand{display:flex;align-items:center;gap:.6vw;padding:0 .7vw;margin-bottom:2.4vh}
 .brand i{
   width:2.1vw;height:2.1vw;border-radius:50%;display:block;flex:0 0 auto;
   background:conic-gradient(from 210deg,var(--org),#ffb066 45%,var(--org));
@@ -52,20 +55,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 }
 .brand b{font-size:1.05vw;letter-spacing:.06em;font-weight:800;white-space:nowrap}
 .tab{
-  display:flex;align-items:center;gap:.85vw;
-  padding:1.15vh .95vw;border-radius:.7vw;
-  color:#9a9aa6;font-weight:600;font-size:.95vw;letter-spacing:.01em;
-  position:relative;transition:background .18s,color .18s,transform .18s var(--ease);
+  display:flex;align-items:center;gap:.7vw;
+  padding:1.1vh .8vw;border-radius:.55vw;
+  color:#8e8e9c;font-weight:700;font-size:.88vw;letter-spacing:.01em;
+  position:relative;transition:background .16s,color .16s,transform .16s var(--ease);
   white-space:nowrap;
 }
-.tab svg{width:1.35vw;height:1.35vw;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab svg{width:1.3vw;height:1.3vw;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab::before{
-  content:"";position:absolute;left:0;top:22%;height:56%;width:.22vw;border-radius:2px;
-  background:var(--org);opacity:0;transition:opacity .18s;
+  content:"";position:absolute;left:-1.2vw;top:18%;height:64%;width:.26vw;border-radius:0 3px 3px 0;
+  background:var(--org);opacity:0;transition:opacity .16s;
 }
-.tab.focused{background:rgba(244,117,33,.14);color:#fff;transform:scale(1.03)}
+.tab.focused{background:linear-gradient(90deg,rgba(244,117,33,.22),rgba(244,117,33,.07));color:#fff}
 .tab.focused::before{opacity:1}
 .tab.focused svg{stroke:var(--org)}
+.tab.focused svg{filter:drop-shadow(0 0 .4vw rgba(244,117,33,.6))}
 
 /* ---------------- stage ---------------- */
 #stage{flex:1;height:100%;position:relative;overflow:hidden}
@@ -74,7 +78,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 @keyframes fade{from{opacity:0;transform:translateY(1.2vh)}to{opacity:1;transform:none}}
 
 /* ---------------- hero ---------------- */
-#hero{position:relative;flex:0 0 auto;height:52vh;margin-bottom:1vh}
+#hero{position:relative;flex:0 0 auto;height:54vh;margin-bottom:.4vh}
 #hero .bg{position:absolute;inset:0;background-size:cover;background-position:center 28%;transition:opacity .6s var(--ease)}
 #hero .bg::after{
   content:"";position:absolute;inset:0;
@@ -91,8 +95,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 }
 #hero .kick::before{content:"";width:1.6vw;height:2px;background:var(--org);border-radius:2px}
 #hero h1{
-  font-size:3.6vw;line-height:1.02;font-weight:800;letter-spacing:-.02em;margin:0;
-  max-width:44vw;text-shadow:0 .3vw 2vw rgba(0,0,0,.7);
+  font-size:4vw;line-height:1;font-weight:900;letter-spacing:-.025em;margin:0;
+  max-width:42vw;text-shadow:0 .3vw 2vw rgba(0,0,0,.75);
 }
 #hero .meta{display:flex;align-items:center;gap:.9vw;margin:1.5vh 0 1.2vh;font-size:.86vw;color:#c9c9d2;font-weight:600}
 #hero .meta .dot{width:.22vw;height:.22vw;border-radius:50%;background:#6b6b78}
@@ -117,38 +121,40 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 #hero .dots b.on{background:var(--org);width:1.5vw;border-radius:1vw}
 
 /* ---------------- rows ---------------- */
-#rows{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 6vh;scroll-behavior:smooth}
+#rows{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 6vh}
 .row{margin-bottom:3.2vh}
 .row h2{
-  font-size:1.12vw;font-weight:800;letter-spacing:-.01em;margin:0 0 1.4vh;
-  padding:0 var(--pad);display:flex;align-items:center;gap:.6vw;
+  font-size:1.18vw;font-weight:800;letter-spacing:-.01em;margin:0 0 1.2vh;
+  padding:0 var(--pad);display:flex;align-items:center;gap:.7vw;
+}
+.row h2::before{
+  content:"";width:.22vw;height:1.35vh;border-radius:2px;background:var(--org);flex:0 0 auto;
 }
 .row h2 small{font-size:.7vw;font-weight:700;color:var(--org);letter-spacing:.1em;text-transform:uppercase}
+.row{margin-bottom:2.6vh}
 .track{
-  display:flex;gap:1.1vw;padding:1.6vh var(--pad);overflow-x:auto;scroll-behavior:smooth;
+  display:flex;gap:1.1vw;padding:1.6vh var(--pad);overflow-x:auto;
   scroll-padding:0 var(--pad);
 }
 .card{
   flex:0 0 var(--card-w);width:var(--card-w);position:relative;
-  transition:transform .22s var(--ease),filter .22s;
-  will-change:transform;
+  transition:transform .18s var(--ease);
 }
 .card .art{
-  width:100%;height:var(--card-h);border-radius:.62vw;overflow:hidden;position:relative;
+  width:100%;height:var(--card-h);border-radius:.5vw;overflow:hidden;position:relative;
   background:linear-gradient(150deg,#16161f,#0c0c12);
-  box-shadow:0 .5vw 1.6vw rgba(0,0,0,.45);
 }
 .card .art img{width:100%;height:100%;object-fit:cover;transition:transform .35s var(--ease)}
 .card .art::after{
-  content:"";position:absolute;inset:0;border-radius:.62vw;
-  box-shadow:inset 0 0 0 .14vw rgba(255,255,255,.07);
-  transition:box-shadow .22s;
+  content:"";position:absolute;inset:0;border-radius:.5vw;
+  box-shadow:inset 0 0 0 .1vw rgba(255,255,255,.08);
+  transition:box-shadow .16s;
 }
 .card .badge{
   position:absolute;top:.55vw;left:.55vw;z-index:2;
   padding:.22vw .5vw;border-radius:.28vw;
   font-size:.62vw;font-weight:800;letter-spacing:.05em;
-  background:rgba(6,6,10,.78);backdrop-filter:blur(6px);
+  background:rgba(6,6,10,.86);
 }
 .card .badge.hot{background:var(--org);color:#0d0500}
 .card .prog{
@@ -162,16 +168,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 }
 .card .pbar i{display:block;height:100%;background:var(--org)}
 .card p{
-  margin:.85vh 0 0;font-size:.82vw;font-weight:600;line-height:1.32;color:#d8d8e0;
-  height:2.6em;overflow:hidden;transition:color .2s;
+  margin:.75vh 0 0;font-size:.8vw;font-weight:600;line-height:1.3;color:#c8c8d4;
+  height:2.6em;overflow:hidden;transition:color .16s;
 }
-.card.focused{transform:scale(1.075);z-index:12}
-.card.focused .art::after{box-shadow:inset 0 0 0 .18vw var(--org),0 0 2.2vw rgba(244,117,33,.5)}
-.card.focused .art img{transform:scale(1.04)}
+.card.focused{transform:scale(1.07);z-index:12}
+.card.focused .art::after{box-shadow:inset 0 0 0 .18vw var(--org)}
 .card.focused p{color:#fff}
 
 /* ---------------- generic page scaffolding ---------------- */
-.page{flex:1;overflow-y:auto;padding:5vh var(--pad) 8vh;scroll-behavior:smooth}
+.page{flex:1;overflow-y:auto;padding:5vh var(--pad) 8vh}
 .hd{margin-bottom:3.4vh}
 .hd h1{font-size:2.5vw;font-weight:800;letter-spacing:-.02em;margin:0 0 .8vh}
 .hd p{font-size:.9vw;color:#8b8b98;margin:0}
@@ -476,9 +481,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
   var STREAM_API = "https://movies-production-1952545d.up.railway.app";
   var API = "https://api.themoviedb.org/3";
   var IMG = "https://image.tmdb.org/t/p/";
-  var AQ = "&with_original_language=ja&with_genres=16&without_genres=10762";
+  /* Base anime filter. Kept free of with_genres so callers can append their
+     own genre list — a second with_genres param would silently REPLACE this
+     one rather than AND with it, which is how the rails ended up full of
+     live-action films. */
+  var BASE = "&with_original_language=ja&without_genres=10762";
+  function animeQ(extraGenres) {
+    return BASE + "&with_genres=16" + (extraGenres ? "," + extraGenres : "");
+  }
+  var AQ = animeQ("");
   var DEBUG = /[?&]debug=1/.test(location.search);
-  var TV_BROWSER = /NETTV|OMI\/|TitanOS/i.test(navigator.userAgent);
+  /* Any TV-ish browser: Titan/Philips (NETTV, OMI), plus the Chromium-on-TV
+     user agents Vivaldi and friends report. */
+  var TV_BROWSER = /NETTV|OMI\/|TitanOS|SMART-TV|SmartTV|HbbTV|CE-HTML|Android TV|BRAVIA|webOS|Tizen|AFT[A-Z]/i.test(navigator.userAgent)
+    || /large|tv/i.test(navigator.userAgent) && /TV/i.test(navigator.userAgent);
+  /* Titan's browser delivers OK as a click on whatever the pointer is over.
+     A native TV app delivers OK as a keydown. Track which we are getting so
+     the app can behave correctly either way. */
+  var sawKeyNav = false;
 
   var LS = {
     get: function (k, d) {
@@ -524,6 +544,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* ---------------- progress / list (shared with the phone app) ---------------- */
+  /* Start of the current anime broadcast season (Jan/Apr/Jul/Oct). */
+  function seasonStart() {
+    var d = new Date();
+    var m = d.getMonth();
+    var q = m - (m % 3);
+    var y = d.getFullYear();
+    return y + "-" + String(q + 1).padStart(2, "0") + "-01";
+  }
   var getCont = function () { return LS.get("cont", []); };
   var getProg = function () { return LS.get("epprog", {}); };
   function epProgress(id, s, n) {
@@ -570,9 +598,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
     focusEl = el;
     el.classList.add("focused");
     /* scrollIntoView is missing on some old TV engines; never let it break focus. */
+    /* Always instant. Smooth scrolling on every D-pad press is what made the
+       UI feel laggy: each keypress queued an animation the TV GPU could not
+       finish before the next one arrived. */
     try {
       if (typeof el.scrollIntoView === "function") {
-        el.scrollIntoView({ block: "nearest", inline: "center", behavior: smooth === false ? "auto" : "smooth" });
+        el.scrollIntoView({ block: "nearest", inline: "center", behavior: "auto" });
       }
     } catch (e) {
       try { el.scrollIntoView(false); } catch (e2) {}
@@ -627,10 +658,68 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
     if (best) setFocus(best);
   }
 
+  /* Rapid D-pad input arrives faster than the TV can paint. Batch moves so at
+     most one focus change happens per animation frame. */
+  var pendingDir = null, moveRaf = 0;
+  function queueMove(dir) {
+    pendingDir = dir;
+    if (moveRaf) return;
+    moveRaf = requestAnimationFrame(function () {
+      moveRaf = 0;
+      var d = pendingDir; pendingDir = null;
+      if (d) move(d);
+    });
+  }
+
   function activate() {
     if (!focusEl) return;
     if (focusEl.dataset.go) { go(focusEl.dataset.go); return; }
     focusEl.click();
+  }
+
+  /* =========================================================
+     POINTER SUPPRESSION
+     cursor:none does not remove the pointer a TV browser draws itself, and
+     Vivaldi only applies it after the next mouse move. Pointer Lock is the
+     only thing that truly removes the OS-level cursor — and it needs a user
+     gesture, so it is armed on the first click (the same click the remote's
+     OK button sends). Best effort: if the browser refuses, nothing breaks.
+     ========================================================= */
+  var lockTried = false;
+  function tryPointerLock() {
+    if (lockTried) return;
+    lockTried = true;
+    var el = document.documentElement;
+    if (!el.requestPointerLock) return;
+    var done = function () {
+      // Nudge the pointer so the lock engages in engines that need a move.
+      try {
+        el.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, movementX: 0, movementY: 0 }));
+      } catch (e) {}
+    };
+    try {
+      var r = el.requestPointerLock();
+      if (r && r.then) r.then(done).catch(function () { lockTried = false; });
+      else done();
+    } catch (e) { lockTried = false; }
+  }
+  /* While locked there is no cursor at all, so the pointer cannot drive focus.
+     Number pad and any real keys still work. Re-arm on exit. */
+  document.addEventListener("pointerlockchange", function () {
+    if (!document.pointerLockElement) lockTried = false;
+  });
+  addEventListener("click", tryPointerLock, { once: true });
+  addEventListener("keydown", tryPointerLock, { once: true });
+
+  /* Vivaldi applies cursor:none only after a move, so force one repaint of
+     the cursor property once the page is up. */
+  function kickCursor() {
+    var h = document.documentElement;
+    h.style.cursor = "default";
+    requestAnimationFrame(function () {
+      h.style.cursor = "none";
+      document.body.style.cursor = "none";
+    });
   }
 
   /* Wire the rail tabs. Without this, pressing OK on a focused tab did
@@ -687,8 +776,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
 
   addEventListener("keydown", function (e) {
     var k = e.key;
-    if (KEYS[k]) { e.preventDefault(); move(KEYS[k]); return; }
-    if (NUMPAD[e.code]) { e.preventDefault(); move(NUMPAD[e.code]); return; }
+    if (KEYS[k] || NUMPAD[e.code]) sawKeyNav = true;
+    if (KEYS[k]) { e.preventDefault(); queueMove(KEYS[k]); return; }
+    if (NUMPAD[e.code]) { e.preventDefault(); queueMove(NUMPAD[e.code]); return; }
 
     if (k === "Enter" || k === " " || k === "Select" || e.code === "Digit5" || e.code === "Numpad5") {
       e.preventDefault(); activate(); return;
@@ -715,12 +805,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
   /* The remote's OK button arrives as a click at the pointer position. If that
      lands on nothing (gap between cards, page margin) the press would be
      swallowed, so fall back to whatever is focused. */
-  if (TV_BROWSER) {
-    document.addEventListener("click", function (e) {
-      var onControl = e.target.closest && e.target.closest(".f");
-      if (!onControl && focusEl) activate();
-    });
-  }
+  /* A pointer OK press lands wherever the cursor happens to be. If that is not
+     on a control — a gap between cards, the page margin, the hero backdrop —
+     the press would do nothing at all. Route it to the focused element
+     instead, so OK always acts on what is visibly highlighted. */
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".f")) return;   // real control, let it handle itself
+    if (sawKeyNav) return;                                     // native D-pad: OK is a keydown
+    if (focusEl) { e.preventDefault(); activate(); }
+  }, true);
 
   /* Keep Back inside the app: a spare history entry absorbs the browser's own
      history navigation so we never fall out to the TV home screen. */
@@ -765,24 +858,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
     rows.scrollTop = 0;
 
     // ---- hero ----
-    get("/trending/tv/week").then(function (r) {
+    get("/discover/tv", animeQ("") + "&sort_by=popularity.desc&vote_count.gte=200").then(function (r) {
       heroItems = (r.results || []).filter(function (x) {
-        return x.backdrop_path && x.original_language === "ja";
+        return x.backdrop_path && x.original_language === "ja" && (x.genre_ids || []).indexOf(16) >= 0;
       }).slice(0, 5);
-      if (!heroItems.length) heroItems = (r.results || []).filter(function (x) { return x.backdrop_path; }).slice(0, 5);
       heroIdx = 0;
       paintHero();
     }).catch(function () {});
 
     // ---- rows ----
     var today = new Date().toISOString().slice(0, 10);
+    /* Six rails: enough to feel full, few enough that a TV GPU can paint
+       them. 12 cards each keeps the request count sane. */
     var defs = [
       { t: "Continue Watching", local: "cont" },
-      { t: "Trending Now", p: "/trending/tv/week" },
-      { t: "New This Season", p: "/discover/tv", q: AQ + "&first_air_date.gte=" + today.slice(0, 8) + "01&sort_by=popularity.desc&vote_count.gte=20" },
-      { t: "All-Time Greats", p: "/discover/tv", q: AQ + "&sort_by=vote_count.desc&vote_average.gte=7.8" },
-      { t: "Simulcast Picks", p: "/discover/tv", q: AQ + "&sort_by=popularity.desc&first_air_date.gte=2023-01-01" },
-      { t: "Movies", p: "/discover/movie", q: "&with_original_language=ja&with_genres=16&sort_by=popularity.desc&vote_count.gte=50", movie: true }
+      { t: "Popular Anime", p: "/discover/tv", q: animeQ("") + "&sort_by=popularity.desc&vote_count.gte=100" },
+      { t: "Airing This Season", p: "/discover/tv", q: animeQ("") + "&first_air_date.gte=" + seasonStart() + "&sort_by=popularity.desc&vote_count.gte=10" },
+      { t: "Highest Rated", p: "/discover/tv", q: animeQ("") + "&sort_by=vote_average.desc&vote_count.gte=500" },
+      { t: "Action & Adventure", p: "/discover/tv", q: animeQ("10759") + "&sort_by=popularity.desc&vote_count.gte=50" },
+      { t: "Anime Films", p: "/discover/movie", q: animeQ("") + "&sort_by=popularity.desc&vote_count.gte=100", movie: true }
     ];
 
     defs.forEach(function (def) {
@@ -803,7 +897,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
       }
 
       get(def.p, def.q).then(function (r) {
-        (r.results || []).filter(function (x) { return x.poster_path; }).slice(0, 18).forEach(function (x) {
+        (r.results || []).filter(function (x) { return x.poster_path; }).slice(0, 12).forEach(function (x) {
           if (def.movie) x.media_type = "movie";
           track.appendChild(cardEl(x));
         });
@@ -955,7 +1049,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
     var grid = $("#s-search .results .grid");
     get("/search/tv", "&query=" + encodeURIComponent(q) + "&include_adult=false").then(function (r) {
       grid.innerHTML = "";
-      var list = (r.results || []).filter(function (x) { return x.poster_path; }).slice(0, 18);
+      var list = (r.results || []).filter(function (x) { return x.poster_path; }).slice(0, 15);
       if (!list.length) {
         grid.innerHTML = "<p style='color:#7a7a88;font-size:.9vw;grid-column:1/-1'>No matches for “" + esc(q) + "”</p>";
         return;
@@ -1340,6 +1434,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none
   function boot() {
     if (DEBUG) $("#dbg").style.display = "block";
     wireTabs();
+    kickCursor();
     go("home", { push: true });
     stack = ["home"];
     startAutoRotate();

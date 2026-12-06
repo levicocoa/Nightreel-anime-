@@ -19,12 +19,18 @@ const dom = new JSDOM(html, {
     w.HTMLMediaElement.prototype.pause = () => {};
     w.HTMLMediaElement.prototype.load = () => {};
     for (const [k,v] of Object.entries(seed)) w.localStorage.setItem(k, JSON.stringify(v));
+    const anime = (n, off=0) => Array.from({length:n},(_,i)=>({
+      id:100+off+i, name:'Anime '+off+i, title:'Anime Film '+off+i,
+      backdrop_path:'/b'+off+i+'.jpg', poster_path:'/p'+off+i+'.jpg',
+      overview:'Synopsis.', vote_average:8.4, first_air_date:'2024-01-01',
+      original_language:'ja', genre_ids:[16,10759]
+    }));
     const fake = (path) => {
-      if (path.includes('trending')) return { results: Array.from({length:6},(_,i)=>({ id:100+i, name:'Show '+i, backdrop_path:'/b'+i+'.jpg', poster_path:'/p'+i+'.jpg', overview:'Synopsis.', vote_average:8.4, first_air_date:'2024-01-01', original_language:'ja', genre_ids:[16,10759] })) };
+      if (path.includes('trending')) return { results: anime(6) };
       if (path.includes('/season/')) return { episodes: [{ episode_number:1, name:'Ryomen Sukuna', runtime:24, still_path:'/s1.jpg' },{ episode_number:2, name:'For Myself', runtime:24, still_path:'/s2.jpg' }] };
       if (/\/tv\/\d+\?/.test(path)) return { id:95479, name:'Jujutsu Kaisen', overview:'Yuji swallows a finger.', genres:[{name:'Animation'},{name:'Action'}], number_of_seasons:2, seasons:[{season_number:0,name:'Specials'},{season_number:1,name:'Season 1'},{season_number:2,name:'Season 2'}], vote_average:8.6, first_air_date:'2020-10-03' };
       if (path.includes('search')) return { results: [{ id:95479, name:'Jujutsu Kaisen', poster_path:'/p.jpg', vote_average:8.6 }] };
-      if (path.includes('discover')) return { results: Array.from({length:4},(_,i)=>({ id:200+i, name:'Disc '+i, poster_path:'/d'+i+'.jpg', vote_average:7.9 })) };
+      if (path.includes('discover')) return { results: anime(12, 200) };
       return { results: [] };
     };
     w.fetch = (u) => {
@@ -105,23 +111,27 @@ ok('cards have posters', d.querySelectorAll('#rows .card .art img').length > 0);
 ok('progress bar on continue card', d.querySelector('#rows .card .pbar i') !== null);
 
 console.log('--- spatial navigation ---');
-const press = (key, code) => { const e = new w.KeyboardEvent('keydown', { key, code: code||'', bubbles:true, cancelable:true }); d.dispatchEvent(e); };
+const press = async (key, code) => {
+  const e = new w.KeyboardEvent('keydown', { key, code: code||'', bubbles:true, cancelable:true });
+  d.dispatchEvent(e);
+  await wait(60);   // moves are batched into one per animation frame
+};
 const F = () => d.querySelector('.focused');
 const before = F();
-press('ArrowRight');
+await press('ArrowRight');
 ok('ArrowRight moves focus elsewhere', F() !== before);
 ok('still exactly one focused', d.querySelectorAll('.focused').length === 1);
 
 // walk right along the row
 let steps = 0, seen = new Set();
-for (let i=0;i<6;i++){ press('ArrowRight'); const f=F(); if(f) seen.add(f.dataset.id||f.textContent); steps++; }
+for (let i=0;i<6;i++){ await press('ArrowRight'); const f=F(); if(f) seen.add(f.dataset.id||f.textContent); steps++; }
 ok('focus walks along a row', seen.size > 1);
 
 console.log('--- number-pad remap (Titan fallback) ---');
 const nBefore = F();
-press('2','Digit2');
+await press('2','Digit2');
 ok('Digit2 acts as Up and does not crash', d.querySelectorAll('.focused').length === 1);
-press('6','Digit6');
+await press('6','Digit6');
 ok('Digit6 acts as Right', d.querySelectorAll('.focused').length === 1);
 
 console.log('--- tabs ---');
@@ -218,7 +228,7 @@ console.log('--- browser-mode: the no-access fast path ---');
       w.fetch = (u) => {
         const p = String(u);
         if (p.includes('railway')) return Promise.resolve({ ok:true, json:()=>Promise.resolve({ streams:[{ url:'https://x.test/a.m3u8', type:'hls', providerName:'MegaCloud HD' }] }) });
-        if (p.includes('trending')) return Promise.resolve({ ok:true, json:()=>Promise.resolve({ results: Array.from({length:6},(_,i)=>({ id:100+i, name:'Show '+i, backdrop_path:'/b'+i+'.jpg', poster_path:'/p'+i+'.jpg', overview:'Synopsis.', vote_average:8.4, first_air_date:'2024-01-01', original_language:'ja', genre_ids:[16] })) }) });
+        if (p.includes('trending') || p.includes('discover')) return Promise.resolve({ ok:true, json:()=>Promise.resolve({ results: Array.from({length:10},(_,i)=>({ id:100+i, name:'Anime '+i, backdrop_path:'/b'+i+'.jpg', poster_path:'/p'+i+'.jpg', overview:'Synopsis.', vote_average:8.4, first_air_date:'2024-01-01', original_language:'ja', genre_ids:[16,10759] })) }) });
         return Promise.resolve({ ok:true, json:()=>Promise.resolve({ results: [] }) });
       };
     }
@@ -243,32 +253,72 @@ console.log('--- browser-mode: the no-access fast path ---');
   await wait(500);   // the hint fires ~1.6s after boot
   ok('hint toast shown in browser mode', d2d.getElementById('toast').textContent.includes('2 4 6 8'));
 
-  const press2 = (key, code) => { const e = new w2.KeyboardEvent('keydown', { key, code: code||'', bubbles:true, cancelable:true }); d2d.dispatchEvent(e); };
+  const press2 = async (key, code) => {
+    const e = new w2.KeyboardEvent('keydown', { key, code: code||'', bubbles:true, cancelable:true });
+    d2d.dispatchEvent(e);
+    await wait(60);
+  };
   const before2 = d2d.querySelector('.focused');
-  press2('','Digit6');
+  await press2('','Digit6');
   ok('Digit6 moves focus in browser mode', d2d.querySelector('.focused') !== before2);
   ok('one focused element only', d2d.querySelectorAll('.focused').length === 1);
-  press2('','Digit2');
+  await press2('','Digit2');
   ok('Digit2 moves focus up', d2d.querySelectorAll('.focused').length === 1);
 
   // OK must activate whatever the app itself considers focused. Focus is
   // driven with keys only — adding a class by hand would not move the
   // internal focus pointer and would test nothing.
-  press2('','Digit8');   // step down out of the hero into the rows
+  await press2('','Digit8');   // step down out of the hero into the rows
   await wait(200);
-  press2('','Digit8');
+  await press2('','Digit8');
   await wait(200);
   const liveFocused = d2d.querySelector('.focused');
   ok('a card is focused after stepping down', !!liveFocused && liveFocused.classList.contains('card'));
-  press2('','Digit5');
+  await press2('','Digit5');
   await wait(700);
   ok('Digit5 activates the focused card', d2d.getElementById('s-detail').classList.contains('active'));
 
   // Back must stay inside the app
-  press2('','Digit0');
+  await press2('','Digit0');
   await wait(500);
   ok('Digit0 acts as Back', !d2d.getElementById('s-detail').classList.contains('active'));
   dom2.window.close();
+}
+
+console.log('--- anime-only catalogue ---');
+{
+  const src = fs.readFileSync('www/tv.html', 'utf8');
+  ok('every rail is filtered to animation', !/with_genres=16[^"']*with_genres=/.test(src));
+  ok('anime query composes genres safely', src.includes('function animeQ('));
+  ok('no bare trending rail (that returned live-action)', !src.includes('get("/trending/tv/week")'));
+  ok('no anime rail is missing the genre filter', (src.match(/animeQ\(/g) || []).length >= 7);
+  ok('hero comes from a filtered query', src.includes('animeQ("") + "&sort_by=popularity.desc&vote_count.gte=200"'));
+}
+
+console.log('--- performance guards ---');
+{
+  const src = fs.readFileSync('www/tv.html', 'utf8');
+  ok('no smooth scrolling on focus (lag source)', !src.includes('scroll-behavior:smooth'));
+  ok('no will-change on every card', !src.includes('will-change:transform'));
+  ok('no backdrop-filter (GPU cost on TV SoC)', !src.includes('backdrop-filter'));
+  ok('focus moves are frame-batched', src.includes('function queueMove('));
+  ok('scrollIntoView uses behavior auto', src.includes('behavior: "auto"'));
+}
+
+console.log('--- pointer suppression ---');
+{
+  const src = fs.readFileSync('www/tv.html', 'utf8');
+  ok('cursor none is forced', src.includes('cursor:none !important'));
+  ok('pointer lock is attempted on gesture', src.includes('function tryPointerLock('));
+  ok('pointer lock armed on first click', src.includes('addEventListener("click", tryPointerLock'));
+  ok('Vivaldi cursor repaint kick present', src.includes('function kickCursor('));
+}
+
+console.log('--- OK works without hovering a control ---');
+{
+  const src = fs.readFileSync('www/tv.html', 'utf8');
+  ok('global click fallback routes to focused', src.includes('if (focusEl) { e.preventDefault(); activate(); }'));
+  ok('fallback is skipped once real keys are seen', src.includes('if (sawKeyNav) return;'));
 }
 
 console.log('\n' + pass + '/' + (pass+fail) + ' checks passed');
