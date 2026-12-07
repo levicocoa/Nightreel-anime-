@@ -149,7 +149,7 @@ check("direct stream reached player", () => {
   if ($("#pl").hidden) return "stub";
   return menu.includes("Direct servers") || menu.includes("No direct stream found") || $("#pmsg")._retryUI ? "stream unavailable in stub (expected)" : "unexpected menu";
 });
-check("gear menu display options", () => $("#pl").hidden || $("#pmenu").innerHTML.includes("Fill (crop)"));
+check("gear menu has fit options", () => $("#pl").hidden || ($("#pmenu").innerHTML.includes("data-aspect=\"fit\"") && $("#pmenu").innerHTML.includes("data-aspect=\"fill\"")));
 check("episode drawer button visible for tv", () => $("#pl").hidden || !$("#peps").hidden);
 $("#pmenu").hidden = true;
 window.closePlayer();
@@ -161,7 +161,7 @@ await wait(200);
 check("account renders", () => window.document.querySelectorAll("#v-acct .srow").length > 5);
 // The glass-style toggle was folded into the Appearance section; the Casting
 // section replaced it and must always be present.
-check("casting settings present", () => !!window.document.querySelector("#cast-sec"));
+check("casting fully removed", () => !html.includes("openCastPicker") && !html.includes("pcast"));
 
 // --- this batch ---
 check("stream endpoint updated", () => html.includes("movies-production-359442c6"));
@@ -178,9 +178,23 @@ check("reduce-motion is still honoured", () => html.includes("prefers-reduced-mo
 check("no dangling keyframes", () => !html.includes("dotPulse"));
 check("range fill helper present", () => html.includes("function paintRange"));
 
-check("cast button in the header", () => !!window.document.getElementById("cast-h"));
-check("player has a cast button, no fullscreen", () => !!window.document.getElementById("pcast") && !window.document.getElementById("pfs"));
-check("episode numbering select", () => !!window.document.querySelector('select[data-k="seasonMode"]'));
+// --- native-app pass ---
+check("AirPlay layer fully removed", () => !html.includes("webkitShowPlaybackTargetPicker") && !html.includes("canCast"));
+check("no cast references anywhere", () => !/pcast|cast-h|cast-sec/.test(html));
+check("add-to-list feedback is a card", () => html.includes("actfb") && html.includes("Added to My List"));
+check("feedback shows the poster", () => html.includes("actfb-art"));
+check("player has drag-to-seek", () => html.includes("playerGestures") && html.includes("gbub"));
+check("swipe down dismisses the player", () => html.includes('mode = dy > 0 ? "dismiss" : "ignore"'));
+check("gesture does not double-fire taps", () => html.includes("__gestureBlockTaps"));
+check("gear menu is segmented", () => html.includes('class="mseg"'));
+check("dev-knob settings removed", () => !html.includes("Liquid Glass intensity") && !html.includes("Player aspect"));
+check("motion refinement present", () => html.includes("--ease-out") && html.includes("sheetUp"));
+check("sheen is disabled for reduced motion", () => html.includes(".btn-o::after{display:none}"));
+
+
+check("no cast button in the header", () => !window.document.getElementById("cast-h"));
+check("player has neither cast nor fullscreen", () => !window.document.getElementById("pcast") && !window.document.getElementById("pfs"));
+check("episode numbering lives in the player menu", () => html.includes("data-season-mode"));
 
 // --- report ---
 let failed = 0;

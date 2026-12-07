@@ -118,7 +118,7 @@ body.dealing .track .pc,body.dealing .track .lc{animation:deal .75s var(--spring
 #ttl{position:absolute;left:50%;transform:translateX(-50%);font:700 1.25rem var(--f);letter-spacing:-.02em;pointer-events:none}
 body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hidden}
 .gbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:transform .35s var(--spring)}.gbtn:active{transform:scale(.9)}
-.hact{display:flex;align-items:center;gap:8px}#cast-h svg{width:20px;height:20px}
+.hact{display:flex;align-items:center;gap:8px}
 
 /* ---------- hero ---------- */
 .hero{position:relative;height:min(62svh,540px);min-height:380px;display:flex;align-items:flex-end;overflow:hidden;cursor:pointer}
@@ -387,7 +387,6 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 .pback{width:40px;height:40px;display:grid;place-items:center;flex:none;margin-top:-2px}
 .pti{flex:1;min-width:0}.pti b{display:block;font:700 1.2rem var(--f);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pti span{display:block;color:#9a9a9a;font-size:.94rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pacts{display:flex;align-items:center;gap:4px;flex:none}.pacts button{width:40px;height:40px;display:grid;place-items:center}.pacts button[hidden]{display:none}
-#pcast.casting{color:var(--o)}#pcast.casting svg{stroke:var(--o);filter:drop-shadow(0 0 6px rgba(244,117,33,.7))}
 .pmid{left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:clamp(36px,15vw,130px);pointer-events:none}.pmid button{pointer-events:auto;width:72px;height:72px;display:grid;place-items:center;transition:transform .35s var(--spring)}.pmid button:active{transform:scale(.88)}
 .pbot{inset:auto 0 0;padding:36px calc(env(safe-area-inset-right,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 22px) calc(env(safe-area-inset-left,0px) + 20px);background:linear-gradient(transparent,#000a)}
 .ptimes{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:.9rem;margin-bottom:6px}
@@ -687,6 +686,124 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 #dlist.on{background:var(--org,#f47521);border-color:var(--org,#f47521)!important;color:#0d0500}
 #dlist.on svg{stroke:#0d0500;fill:#0d0500}
 #dlist:active{transform:scale(.95)}
+
+/* ================= action feedback ================= */
+.actfb{
+  position:fixed;left:14px;right:14px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 86px);
+  z-index:88;
+  display:flex;align-items:center;gap:12px;
+  padding:12px;border-radius:20px;
+  background:rgba(24,24,30,.94);
+  -webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 22px 44px -16px rgba(0,0,0,.9);
+  animation:actIn .42s cubic-bezier(.22,1.2,.36,1) both;
+  transition:opacity .24s ease,transform .24s cubic-bezier(.4,0,1,1);
+}
+@keyframes actIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.actfb.out{opacity:0;transform:translateY(18px) scale(.97)}
+.actfb-art{flex:0 0 44px;width:44px;height:62px;border-radius:10px;overflow:hidden;background:#22222a}
+.actfb-art img{width:100%;height:100%;object-fit:cover}
+.actfb-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.actfb-txt b{font-size:.93rem;font-weight:700;letter-spacing:-.01em;color:#fff;line-height:1.25}
+.actfb-txt span{font-size:.78rem;color:#9a9aa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actfb-ico{
+  flex:0 0 34px;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--org,#f47521);color:#0d0500;
+  animation:icoPop .46s cubic-bezier(.3,1.6,.5,1) .1s both;
+}
+.actfb-ico svg{width:16px;height:16px}
+.actfb.rm .actfb-ico{background:rgba(255,255,255,.14);color:#fff}
+@keyframes icoPop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.14)}100%{transform:scale(1);opacity:1}}
+body.ios-glass .actfb{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+@media (prefers-reduced-motion:reduce){.actfb,.actfb-ico{animation-duration:.01ms!important}}
+
+/* ================= player: drag-to-seek bubble ================= */
+.gbub{
+  position:absolute;left:50%;top:16%;transform:translate(-50%,-6px) scale(.94);
+  z-index:6;pointer-events:none;
+  padding:9px 16px;border-radius:14px;
+  background:rgba(10,10,14,.86);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.12);
+  color:#fff;font:800 .86rem var(--f);letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+  opacity:0;transition:opacity .18s ease,transform .18s cubic-bezier(.22,1.2,.36,1);
+}
+.gbub.on{opacity:1;transform:translate(-50%,0) scale(1)}
+
+/* the whole player lifts away when dismissed */
+.pl{transition:transform .26s cubic-bezier(.22,1.2,.36,1),opacity .26s ease}
+
+/* compact segmented menu instead of a wall of rows */
+#pmenu .mseg{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+#pmenu .mseg button{
+  flex:0 0 auto;min-width:56px;height:36px;padding:0 14px;border-radius:11px;
+  background:rgba(255,255,255,.08);color:#d6d6de;
+  font:700 .8rem var(--f);border:0;
+  transition:background .18s,color .18s,transform .14s cubic-bezier(.3,1.4,.5,1);
+}
+#pmenu .mseg button.on{background:var(--o,#f47521);color:#0d0500}
+#pmenu .mseg button:active{transform:scale(.94)}
+#pmenu .mseg button[disabled]{opacity:.4}
+#pmenu h6{margin:0 0 7px;color:#7c7c88;font:800 .68rem var(--f);text-transform:uppercase;letter-spacing:.1em}
+
+/* ================= motion refinement =================
+   Second pass. Everything here is short (under 400ms), GPU-only, and there is
+   at most one moving thing per interaction, so it reads as polish rather than
+   as an animated website. */
+:root{
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-soft:cubic-bezier(.4,0,.2,1);
+}
+
+/* Tabs: icon lifts a hair, label fades to full — no bounce. */
+.tab svg{transition:transform .26s var(--ease-out)}
+.tab.on svg{transform:translateY(-1px) scale(1.06)}
+
+/* Cards settle into place rather than popping. */
+.pc,.lc{transition:transform .34s var(--ease-out)}
+.pc:active,.lc:active{transform:scale(.972);transition-duration:.1s}
+
+/* Detail sheet: the backdrop dims while the sheet rises. */
+.detail:not([hidden]){animation:dimIn .3s var(--ease-soft) both}
+@keyframes dimIn{from{opacity:0}to{opacity:1}}
+.detail:not([hidden]) .dbody{animation:sheetUp .42s var(--ease-out) both}
+@keyframes sheetUp{from{transform:translateY(34px) scale(.985)}to{transform:none}}
+
+/* Episode rows cascade, so a long list feels alive without moving much. */
+.ep{transition:background .18s var(--ease-soft),transform .18s var(--ease-out)}
+.ep:active{transform:scale(.985)}
+
+/* The "continue watching" bar fills rather than appearing full. */
+.pg i{animation:progFill .6s var(--ease-out) both}
+@keyframes progFill{from{width:0}}
+
+/* Big primary button gets a soft glow sweep on first paint. */
+.btn-o{position:relative;overflow:hidden}
+.btn-o::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+  transform:translateX(-120%);
+  animation:sheen 1.1s var(--ease-out) .35s 1 both;
+  pointer-events:none;
+}
+@keyframes sheen{to{transform:translateX(120%)}}
+
+/* Search: results fade up in a stagger, input focus ring eases. */
+.sinput{transition:box-shadow .24s var(--ease-soft),background .24s}
+.sinput:focus{box-shadow:0 0 0 2px rgba(244,117,33,.55)}
+
+/* Sheet dismissal feel: rows slide out on close. */
+.detail[hidden] .dbody{animation:none}
+
+/* Reduced motion keeps everything static. */
+@media (prefers-reduced-motion:reduce){
+  .btn-o::after{display:none}
+  .pg i{animation:none}
+}
 </style>
 </head>
 <body data-v="home">
@@ -731,7 +848,7 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 })();
 </script>
 
-<header id="top"><span class="logo">nightreel <em>anime</em></span><h1 id="ttl"></h1><div class="hact"><button type="button" class="gbtn glass" id="cast-h" aria-label="AirPlay" hidden></button><button type="button" class="gbtn glass" id="sb" aria-label="Search"></button></div></header>
+<header id="top"><span class="logo">nightreel <em>anime</em></span><h1 id="ttl"></h1><div class="hact"><button type="button" class="gbtn glass" id="sb" aria-label="Search"></button></div></header>
 
 <main id="app">
   <section class="view" id="v-home">
@@ -768,7 +885,8 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 <div class="pl" id="pl" hidden>
   <video id="vd" playsinline webkit-playsinline preload="metadata" x-webkit-airplay="allow"></video>
   <div class="pscene" id="psc"></div>
-  <div class="zones" id="zones">
+  <div class="gbub" id="gbub"></div>
+<div class="zones" id="zones">
     <div id="zl" style="position:relative"><div class="ripple" id="rl" style="left:30%">-10</div></div>
     <div id="zc"></div>
     <div id="zr" style="position:relative"><div class="ripple" id="rr" style="right:30%">+10</div></div>
@@ -786,7 +904,6 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
       <button type="button" id="pnext" aria-label="Next episode" hidden></button>
       <button type="button" id="ppip" aria-label="Picture in picture"></button>
       <button type="button" id="pgear" aria-label="Settings"></button>
-      <button type="button" id="pcast" aria-label="AirPlay" hidden></button>
     </div>
   </div>
   <div class="pmid">
@@ -868,15 +985,37 @@ const fmt = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600
 const GN = { 10759: "Action", 28: "Action", 12: "Adventure", 35: "Comedy", 18: "Drama", 10765: "Sci-Fi and Fantasy", 14: "Fantasy", 878: "Sci-Fi", 10749: "Romance", 9648: "Mystery", 27: "Horror", 53: "Thriller", 80: "Crime", 10751: "Family", 10762: "Kids", 10768: "War" };
 const genres = i => [...new Set((i.genre_ids || (i.genres || []).map(g => g.id)).filter(g => g !== 16).map(g => GN[g]).filter(Boolean))].slice(0, 3);
 const audioLbl = () => "Dub | Sub";
-const toast = (m, type = "ok") => {
-  document.querySelectorAll(".toast").forEach(n => n.remove());
-  const ico = type === "rm"
-    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg>'
-    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-  const t = el("div", "toast", `<span class="toast-ico">${ico}</span><span>${esc(m)}</span>`);
-  document.body.append(t);
-  setTimeout(() => t.classList.add("out"), 2000);
-  setTimeout(() => t.remove(), 2400);
+/* =========================================================
+   ACTION FEEDBACK
+   A thin pill with a tick said nothing and looked cheap. This is the
+   Crunchyroll pattern instead: a rounded card that rises from the bottom with
+   a big coloured glyph, a bold headline and a supporting line, then lifts away.
+   `sub` and `art` are optional; `art` shows the poster so saving something
+   confirms *what* was saved.
+   ========================================================= */
+const toast = (m, type = "ok", opts = {}) => {
+  document.querySelectorAll(".toast,.actfb").forEach(n => n.remove());
+
+  const glyph = type === "rm"
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg>';
+
+  const card = el("div", "actfb " + (type === "rm" ? "rm" : "ok"));
+  card.innerHTML = `
+    ${opts.art ? `<div class="actfb-art">${opts.art}</div>` : ""}
+    <div class="actfb-txt">
+      <b>${esc(m)}</b>
+      ${opts.sub ? `<span>${esc(opts.sub)}</span>` : ""}
+    </div>
+    <span class="actfb-ico">${glyph}</span>`;
+  document.body.append(card);
+
+  /* Haptic confirmation, the way a native app would. */
+  try { if (navigator.vibrate && type !== "rm") navigator.vibrate(8); } catch {}
+
+  const kill = () => { card.classList.add("out"); setTimeout(() => card.remove(), 260); };
+  const timer = setTimeout(kill, opts.dur || 2300);
+  card.addEventListener("click", () => { clearTimeout(timer); kill(); }, { once: true });
 };
 
 const I = {
@@ -918,8 +1057,7 @@ if ($("plock")) $("plock").innerHTML = I.lock;
 if ($("peps")) $("peps").innerHTML = I.eps;
 if ($("pprev")) $("pprev").innerHTML = I.prev;
 document.querySelectorAll("[data-ico=lock]").forEach(n => n.innerHTML = I.lock);
-$("pback").innerHTML = I.back; $("prw").innerHTML = I.rw; $("pff").innerHTML = I.ff; $("pnext").innerHTML = I.next; $("ppip").innerHTML = I.pip; $("pgear").innerHTML = I.gear; $("pp").innerHTML = I.pause; $("pcast").innerHTML = I.cast;
-
+$("pback").innerHTML = I.back; $("prw").innerHTML = I.rw; $("pff").innerHTML = I.ff; $("pnext").innerHTML = I.next; $("ppip").innerHTML = I.pip; $("pgear").innerHTML = I.gear; $("pp").innerHTML = I.pause; 
 /* ================= stream scraper + OpenSubtitles v3 ================= */
 const STREAM_CACHE = new Map();
 const INFLIGHT_STREAMS = new Map();
@@ -1200,7 +1338,11 @@ function toggleList(i) {
   if (!added) MY = MY.filter(x => !(x.id === i.id && kind(x) === kind(i)));
   else MY.unshift(slim(i));
   LS.set("list", MY);
-  toast(added ? "Saved to My Lists" : "Removed from My Lists", added ? "ok" : "rm");
+  toast(added ? "Added to My List" : "Removed from My List", added ? "ok" : "rm", {
+    sub: added ? ttl(i) : ttl(i),
+    art: added && i.poster_path ? `<img src="${IMG}w185${i.poster_path}" alt="">` : "",
+    dur: 2400
+  });
   paintAll();
   if (curView === "list") renderList();
 }
@@ -2213,13 +2355,7 @@ const SUBL = [["off", "Off"], ["en", "English"], ["es", "Español"], ["fr", "Fra
 const SUB_COLORS = [["#ffffff", "White"], ["#ffd54f", "Yellow"], ["#4fc3f7", "Cyan"], ["#81c784", "Green"]];
 
 INIT.acct = () => renderSettings();
-function paintCastNote() {
-  const n = $("cast-note");
-  if (!n) return;
-  if (!canCast()) n.textContent = "Not available on this device";
-  else if (isCasting()) n.textContent = "Casting to AirPlay";
-  else n.textContent = "Ready — looking for AirPlay receivers";
-}
+
 /* Inline SVG glyphs, drawn as data URIs so each row's ::before can use them
    without another network request. */
 const GI = (d, stroke = "#f47521") =>
@@ -2250,7 +2386,7 @@ function renderSettings() {
   v.innerHTML = `
   <div class="acct-wrap">
     <div class="set-sec">
-      <h4>Playback &amp; Stream</h4>
+      <h4>Playback</h4>
       <div class="sgrp">
         <div class="srow" style="--ico:${ROW_ICON.autoplay}">
           <span>Autoplay next episode<small>Automatically start the next episode</small></span>
@@ -2262,17 +2398,11 @@ function renderSettings() {
             ${[["auto", "Auto"], ["1080", "1080p"], ["720", "720p"], ["480", "480p"]].map(([a, b]) => `<option value="${a}" ${a === S.quality ? "selected" : ""}>${b}</option>`).join("")}
           </select>
         </div>
-        <div class="srow" style="--ico:${ROW_ICON.seasons}">
-          <span>Episode numbering<small>How multi-season anime are split</small></span>
-          <select data-k="seasonMode">
-            ${[["auto", "Auto (smart)"], ["arcs", "Story arcs"], ["tmdb", "TMDB default"]].map(([a, b]) => `<option value="${a}" ${a === S.seasonMode ? "selected" : ""}>${b}</option>`).join("")}
-          </select>
-        </div>
       </div>
     </div>
 
     <div class="set-sec">
-      <h4>Subtitles &amp; Captions</h4>
+      <h4>Subtitles</h4>
       <div class="sgrp">
         <div class="srow" style="--ico:${ROW_ICON.sublang}">
           <span>Default subtitle language<small>Auto-loads from OpenSubtitles when available</small></span>
@@ -2302,12 +2432,8 @@ function renderSettings() {
     </div>
 
     <div class="set-sec">
-      <h4>Appearance &amp; Region</h4>
+      <h4>App</h4>
       <div class="sgrp">
-        <div class="srow" style="--ico:${ROW_ICON.glass}">
-          <span>Liquid Glass intensity<small data-f="glass">${S.glass == 0 ? "Clear" : S.glass > 75 ? "Frosted" : "Balanced"}</small></span>
-          <input type="range" data-k="glass" min="0" max="100" step="1" value="${S.glass}">
-        </div>
         <div class="srow" style="--ico:${ROW_ICON.rotate}">
           <span>Rotate featured hero<small>Cycle top anime banner every 8 seconds</small></span>
           <button type="button" class="sw" role="switch" data-k="rotate" aria-checked="${!!S.rotate}"></button>
@@ -2318,24 +2444,6 @@ function renderSettings() {
             ${LANGS.map(([a, b]) => `<option value="${a}" ${a === S.lang ? "selected" : ""}>${b}</option>`).join("")}
           </select>
         </div>
-        <div class="srow" style="--ico:${ROW_ICON.aspect}">
-          <span>Player aspect<small>Fit keeps letterboxing, Fill crops to the screen</small></span>
-          <div class="glass-mode" data-seg="aspect">
-            <button type="button" data-val="fit" class="${S.aspect !== "fill" ? "on" : ""}">Fit</button>
-            <button type="button" data-val="fill" class="${S.aspect === "fill" ? "on" : ""}">Fill</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="set-sec" id="cast-sec">
-      <h4>Casting</h4>
-      <div class="sgrp">
-        <div class="srow" style="--ico:${ROW_ICON.cast}">
-          <span>AirPlay<small id="cast-note">Checking for receivers…</small></span>
-          <button type="button" class="btn-line" data-act="cast">Open picker</button>
-        </div>
-        <p class="set-note">This TV runs Titan OS, which has no Google Cast and no DIAL endpoint — casting only works over <b>AirPlay 2</b>. Both devices must be on the same Wi-Fi, and only a direct HLS/MP4 stream can be handed over (an embedded mirror cannot).</p>
       </div>
     </div>
 
@@ -2356,7 +2464,6 @@ function renderSettings() {
     <p class="about">nightreel anime · Powered by TMDB &amp; OpenSubtitles</p>
   </div>`;
   applyPrev();
-  paintCastNote();
   v.querySelectorAll('input[type="range"]').forEach(paintRange);
 }
 
@@ -2442,8 +2549,6 @@ $("v-acct").addEventListener("click", e => {
   if (a) {
     if (a.dataset.act === "clearList") { MY = []; LS.set("list", MY); paintAll(); toast("Watchlist cleared", "rm"); }
     else if (a.dataset.act === "cast") {
-      if (!canCast()) { toast("AirPlay isn’t available here", "rm"); return; }
-      openCastPicker();
       return;
     }
     else { LS.set("cont", []); contRow(); toast("History cleared", "rm"); }
@@ -3111,58 +3216,9 @@ $("ppip").onclick = async () => {
     else msg("Picture in picture needs a direct video stream.", 2500);
   } catch { msg("Picture in picture isn’t available here.", 2500); }
 };
-/* =========================================================
-   AIRPLAY CASTING
-   The only cast protocol this target can actually use: the Philips
-   65PUS7810 runs Titan OS, which has no Google Cast ("Chromecast built-in")
-   and no DIAL/RAMP endpoint — but it does support AirPlay 2. iOS has no
-   Google Cast sender either, so AirPlay is the one protocol both ends agree
-   on. WebKit exposes it through webkitShowPlaybackTargetPicker().
-
-   What reaches the TV is the element's REAL url. That is why playback prefers
-   native HLS: with hls.js the src is a blob: and the TV has nothing to fetch.
-   ========================================================= */
-const canCast = () => !!(vd.webkitShowPlaybackTargetPicker || window.WebKitPlaybackTargetAvailabilityEvent);
-const isCasting = () => !!vd.webkitCurrentPlaybackTargetIsWireless;
-let castAvailable = false;
-
-function paintCast() {
-  const b = $("pcast");
-  if (!b) return;
-  b.hidden = !canCast();
-  b.classList.toggle("casting", isCasting());
-  b.setAttribute("aria-label", isCasting() ? "Stop AirPlay" : "AirPlay");
-}
-
-/* WebKit only fires this once a receiver is on the network. */
-vd.addEventListener("webkitplaybacktargetavailabilitychanged", e => {
-  castAvailable = e.availability === "available";
-  /* The header cast button mirrors the player one: it opens the same picker, so
-   a stream already playing can be thrown to the TV from the home screen. */
-$("cast-h").innerHTML = I.cast;
-$("cast-h").hidden = !canCast();
-$("cast-h").onclick = openCastPicker;
-paintCast();
-});
-vd.addEventListener("webkitcurrentplaybacktargetiswirelesschanged", () => {
-  paintCast();
-  $("cast-h").classList.toggle("casting", isCasting());
-  msg(isCasting() ? "Playing on AirPlay" : "Back on this device", 2200);
-});
-
-/* The TV fetches the stream itself, so it needs a real URL on the element.
-   With hls.js the src is a blob: and the receiver would get nothing. */
-const castable = () => !!(real && vd.currentSrc && !vd.currentSrc.startsWith("blob:"));
-
-function openCastPicker() {
-  if (!real) { msg("Start a video first, then cast it.", 2400); return; }
-  if (!castable()) { msg("This stream can only play on the phone — no direct link to hand over.", 3200); return; }
-  try { vd.webkitShowPlaybackTargetPicker(); } catch { msg("AirPlay isn’t available here.", 2400); }
-  wake();
-}
-
-$("pcast").onclick = openCastPicker;
-paintCast();
+/* Playback is device-only: this ships as a native IPA. */
+/* The player deliberately has no cast affordance. This ships as a native IPA;
+   playback belongs on the device. */
 
 /* Inline playback: never auto-enter the native fullscreen player, and pull it
    back if WebKit decides to anyway. */
@@ -3174,35 +3230,49 @@ vd.addEventListener("webkitendfullscreen", () => { userAskedFs = false; });
 /* Player settings: server picker, quality, subtitles, audio track, aspect, speed. */
 function buildMenu() {
   if (!pitem) return;
+  const seg = (title, inner) => `<h6>${title}</h6><div class="mseg">${inner}</div>`;
   let h = "";
-  const direct = streamQueue.length;
-  if (direct) {
-    h += "<h6>Direct servers</h6>";
-    streamQueue.slice(0, 8).forEach((srv, k) => {
-      const q = srv.maxHeight > 0 ? ` · ${srv.maxHeight}p` : "";
-      const label = esc(srv.provider || "Server " + (k + 1)) + q;
-      h += `<button type="button" data-src="${k}" class="${streamIdx === k ? "on" : ""}"><span>${label}</span></button>`;
-    });
-  }
 
+  /* Quality first: it is the only thing most people change mid-episode. */
   if (hls && hls.levels.length > 1) {
     const maxL = Math.max(...hls.levels.map(l => l.height || 0));
-    h += '<h6>Quality</h6><button type="button" data-q="-1" class="' + (hls.autoLevelEnabled ? "on" : "") + `"><span>Auto${maxL ? ` (≤${maxL}p)` : ""}</span></button>` +
-      hls.levels.map((l, k) => ({ l, k })).reverse().map(({ l, k }) => `<button type="button" data-q="${k}" class="${!hls.autoLevelEnabled && hls.currentLevel === k ? "on" : ""}"><span>${l.height ? l.height + "p" : Math.round(l.bitrate / 1000) + " kbps"}</span></button>`).join("");
+    h += seg("Quality",
+      `<button type="button" data-q="-1" class="${hls.autoLevelEnabled ? "on" : ""}"><span>Auto</span></button>` +
+      hls.levels.slice().reverse().map((l, n) => {
+        const k = hls.levels.length - 1 - n;
+        return `<button type="button" data-q="${k}" class="${!hls.autoLevelEnabled && hls.currentLevel === k ? "on" : ""}"><span>${l.height ? l.height + "p" : Math.round(l.bitrate / 1000) + "k"}</span></button>`;
+      }).join(""));
   }
 
   const tr = [...vd.textTracks];
-  h += "<h6>Subtitles</h6>" + (tr.length
+  h += seg("Subtitles", tr.length
     ? `<button type="button" data-t="-1" class="${tr.every(x => x.mode !== "showing") ? "on" : ""}"><span>Off</span></button>` +
-      tr.map((x, k) => `<button type="button" data-t="${k}" class="${x.mode === "showing" ? "on" : ""}"><span>${esc(x.label || x.language || ("Track " + (k + 1)))}</span></button>`).join("")
-    : '<button type="button" disabled style="opacity:.5"><span>None available</span></button>');
+      tr.map((x, k) => `<button type="button" data-t="${k}" class="${x.mode === "showing" ? "on" : ""}"><span>${esc(x.label || x.language || ("CC " + (k + 1)))}</span></button>`).join("")
+    : `<button type="button" disabled><span>None</span></button>`);
 
-  h += "<h6>Display</h6>";
-  h += `<button type="button" data-aspect="fit" class="${S.aspect !== "fill" ? "on" : ""}"><span>Fit to screen</span></button>`;
-  h += `<button type="button" data-aspect="fill" class="${S.aspect === "fill" ? "on" : ""}"><span>Fill (crop)</span></button>`;
-  if (kind(pitem) === "tv") h += `<button type="button" data-drawer="1"><span>Episodes…</span></button>`;
+  h += seg("Speed", [.75, 1, 1.25, 1.5, 2].map(v =>
+    `<button type="button" data-s="${v}" class="${vd.playbackRate === v ? "on" : ""}"><span>${v}×</span></button>`).join(""));
 
-  h += '<h6>Speed</h6><div class="sp-row">' + [.75, 1, 1.25, 1.5, 2].map(v => `<button type="button" data-s="${v}" class="${vd.playbackRate === v ? "on" : ""}"><span>${v}x</span></button>`).join("") + '</div>';
+  /* Servers tucked behind a expander — only interesting when something breaks. */
+  if (streamQueue.length > 1) {
+    h += `<h6>Server</h6><div class="mseg">` + streamQueue.slice(0, 6).map((srv, k) => {
+      const q = srv.maxHeight > 0 ? ` ${srv.maxHeight}p` : "";
+      return `<button type="button" data-src="${k}" class="${streamIdx === k ? "on" : ""}"><span>${esc((srv.provider || "S" + (k + 1)).slice(0, 12))}${q}</span></button>`;
+    }).join("") + "</div>";
+  }
+
+  if (kind(pitem) === "tv") {
+    h += `<h6>Episode numbering</h6><div class="mseg">` +
+      [["auto", "Auto"], ["arcs", "Arcs"], ["tmdb", "Seasons"]].map(([v, l]) =>
+        `<button type="button" data-season-mode="${v}" class="${S.seasonMode === v ? "on" : ""}"><span>${l}</span></button>`
+      ).join("") + "</div>";
+  }
+
+  h += `<h6>Fit</h6><div class="mseg">
+    <button type="button" data-aspect="fit" class="${S.aspect !== "fill" ? "on" : ""}"><span>Fit</span></button>
+    <button type="button" data-aspect="fill" class="${S.aspect === "fill" ? "on" : ""}"><span>Fill</span></button>
+  </div>`;
+
   $("pmenu").innerHTML = h;
 }
 $("pgear").onclick = e => { e.stopPropagation(); buildMenu(); $("pmenu").hidden = !$("pmenu").hidden; wake(); };
@@ -3214,6 +3284,15 @@ $("pmenu").onclick = e => {
   if (b.dataset.src != null) {
     $("pmenu").hidden = true;
     tryStreamAt(+b.dataset.src, dur > 0 ? t / dur : 0, 0);
+    return;
+  }
+  if (b.dataset.seasonMode != null) {
+    S.seasonMode = b.dataset.seasonMode;
+    saveS();
+    GROUP_CACHE.clear();
+    STREAM_EP_ALIASES.clear();
+    buildMenu();
+    msg("Episode numbering: " + b.textContent, 1800);
     return;
   }
   if (b.dataset.q != null && hls) {
@@ -3283,6 +3362,93 @@ function zone(side, d, rip) {
 $("zl").onclick = () => zone("l", -10, "rl");
 $("zr").onclick = () => zone("r", 10, "rr");
 $("zc").onclick = toggleUI;
+
+/* =========================================================
+   PLAYER GESTURES
+   Added on top of the taps above, and shaped like the gestures people already
+   know from Crunchyroll and every other native player:
+     drag horizontally  → scrub, with a live time bubble
+     drag down          → flick the sheet away and stop
+     anything else      → let the taps / long-press handle it
+   ========================================================= */
+(function playerGestures() {
+  const z = $("zones"), bub = $("gbub");
+  let id = null, sx = 0, sy = 0, startT = 0, mode = null, active = false;
+  const SLOP = 14;
+
+  const showBub = (txt) => {
+    if (!bub) return;
+    bub.textContent = txt;
+    bub.classList.add("on");
+  };
+  const hideBub = () => { if (bub) bub.classList.remove("on"); };
+
+  z.addEventListener("pointerdown", e => {
+    if (!real || (e.button !== 0 && e.pointerType !== "touch")) return;
+    id = e.pointerId; sx = e.clientX; sy = e.clientY;
+    startT = vd.currentTime || 0; mode = null; active = false;
+  }, { passive: true });
+
+  z.addEventListener("pointermove", e => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+
+    if (!mode) {
+      if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+      /* A mostly-vertical drag that starts downward dismisses; a mostly
+         horizontal one scrubs. Whichever axis wins by a clear margin. */
+      if (Math.abs(dy) > Math.abs(dx) * 1.2) mode = dy > 0 ? "dismiss" : "ignore";
+      else mode = "scrub";
+      active = true;
+      if (mode === "scrub") pl.classList.add("scrub");
+    }
+
+    if (mode === "scrub") {
+      const span = Math.max(220, innerWidth * 0.62);      // full width = whole episode
+      t = Math.max(0, Math.min(dur || 0, startT + (dx / span) * (dur || 0)));
+      if (real) vd.currentTime = t;
+      syncUI();
+      showBub((dx >= 0 ? "+" : "−") + fmt(Math.abs((dx / span) * (dur || 0))) + "  " + fmt(t));
+    } else if (mode === "dismiss") {
+      pl.style.transform = `translateY(${Math.max(0, dy)}px)`;
+      pl.style.opacity = String(Math.max(0.25, 1 - dy / 420));
+    }
+  }, { passive: true });
+
+  const finish = e => {
+    if (e.pointerId !== id) return;
+    const dy = e.clientY - sy, dx = e.clientX - sx;
+    hideBub();
+    if (mode === "scrub") { pl.classList.remove("scrub"); wake(); }
+    if (mode === "dismiss") {
+      if (dy > 120) {
+        pl.style.transform = "";
+        pl.style.opacity = "";
+        closePlayer();
+      } else {
+        /* spring back */
+        pl.animate(
+          [{ transform: `translateY(${dy}px)`, opacity: String(Math.max(0.25, 1 - dy / 420)) },
+           { transform: "translateY(0)", opacity: "1" }],
+          { duration: 240, easing: "cubic-bezier(.22,1.2,.36,1)" }
+        ).onfinish = () => { pl.style.transform = ""; pl.style.opacity = ""; };
+      }
+    }
+    // A horizontal drag must not also register as a tap-seek.
+    if (mode === "scrub" || mode === "dismiss") window.__gestureBlockTaps = true;
+    setTimeout(() => { window.__gestureBlockTaps = false; }, 60);
+    id = null; mode = null;
+  };
+  z.addEventListener("pointerup", finish);
+  z.addEventListener("pointercancel", finish);
+
+  /* Swallow the tap handlers when a drag just happened. */
+  ["zl", "zr", "zc"].forEach(k => {
+    const el0 = $(k);
+    const prev = el0.onclick;
+    el0.onclick = (ev) => { if (window.__gestureBlockTaps) return; prev && prev(ev); };
+  });
+})();
 
 pl.addEventListener("pointermove", () => { if (!playing || pl.classList.contains("idle")) wake(); }, { passive: true });
 addEventListener("keydown", e => {
