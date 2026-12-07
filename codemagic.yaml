@@ -48,6 +48,13 @@ workflows:
           echo "--- build ---"
           # `pipefail` keeps this step red if xcodebuild fails; `tee` keeps the
           # full log around as a build artifact for debugging.
+          # Dev-only web files are stripped by ios-patch.py. Assert it here
+          # too: if one ever leaks back into the app bundle, fail the build
+          # instead of shipping a prototype inside the IPA.
+          if [ -e ios/App/App/public/test.html ]; then
+            echo "ERROR: test.html leaked into the app bundle" >&2
+            exit 1
+          fi
           xcodebuild \
             -project "$XCODE_PROJECT" \
             -scheme "$XCODE_SCHEME" \
@@ -71,6 +78,18 @@ workflows:
           # second, stored-only zip so some sideloaders/unzippers behave
           zip -q0 app-ipa.zip app.ipa
           ls -lh app.ipa app-ipa.zip
+
+      - name: Verify the bundle contains no dev-only files
+        script: |-
+          set -euo pipefail
+          leaked=$(find build/Build/Products/Release-iphoneos/App.app \
+            \( -name 'test.html' -o -name '*-test.mjs' \) | head -5)
+          if [ -n "$leaked" ]; then
+            echo "ERROR: dev-only files inside the built app:" >&2
+            echo "$leaked" >&2
+            exit 1
+          fi
+          echo "app bundle clean"
     artifacts:
       - "*.ipa"
       - "app-ipa.zip"

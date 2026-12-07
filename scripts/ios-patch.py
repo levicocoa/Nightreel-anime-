@@ -32,6 +32,11 @@ It performs the following (every step is safe to run repeatedly):
        UIBackgroundModes                 = ["audio"]
        UIRequiresFullScreen              = false (keeps iPad compat but fine)
  8. Sanity-checks the asset catalog Contents.json.
+ 9. Deletes developer-only files from the copied web bundle
+    (`ios/App/App/public/`). `capacitor.config.json` sets `webDir: "www"`,
+    so `cap sync` happily copies design prototypes — `test.html` — into the
+    app that gets shipped. They are stripped here and the build asserts
+    they are gone before it packages the IPA.
 
 Exit code 0 means everything applied cleanly.
 """
@@ -53,6 +58,10 @@ PBXPROJ = IOS / "App" / "App.xcodeproj" / "project.pbxproj"
 ICONSET = APP / "Assets.xcassets" / "AppIcon.appiconset"
 
 SWIFT_FILES = ["MainViewController.swift", "NightreelGlassPlugin.swift"]
+
+# Never ship these. Paths are relative to the copied web bundle
+# (`ios/App/App/public/`). Keep in sync with `.codemagicignore`.
+DEV_ONLY = ["test.html"]
 
 BLACK_LAUNCHSCREEN = """<?xml version="1.0" encoding="UTF-8"?>
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
@@ -418,6 +427,31 @@ def patch_info_plist() -> None:
 
 
 # --------------------------------------------------------------------------- #
+# 9 — strip developer-only files out of the shipped web bundle
+# --------------------------------------------------------------------------- #
+
+def strip_dev_only() -> None:
+    public = APP / "public"
+    if not public.is_dir():
+        log("no ios/App/App/public yet — nothing to strip")
+        return
+
+    for rel in DEV_ONLY:
+        target = public / rel
+        if target.is_dir():
+            shutil.rmtree(target)
+            log(f"stripped {rel}/ from the app bundle")
+        elif target.is_file():
+            target.unlink()
+            log(f"stripped {rel} from the app bundle")
+
+    leaked = [rel for rel in DEV_ONLY if (public / rel).exists()]
+    if leaked:
+        fail(f"developer files survived the strip: {', '.join(leaked)}")
+    log(f"app bundle clean ({len(DEV_ONLY)} dev-only path(s) excluded)")
+
+
+# --------------------------------------------------------------------------- #
 # main
 # --------------------------------------------------------------------------- #
 
@@ -431,6 +465,7 @@ def main() -> None:
     patch_main_storyboard()
     patch_launch_screen()
     patch_info_plist()
+    strip_dev_only()
 
     log("done — all patches are idempotent; safe to re-run")
 

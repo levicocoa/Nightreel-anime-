@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0806">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>nightreel — concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   NIGHTREEL — the dark room with the projector on.
+
+   One rule holds the whole thing together: the accent is
+   never paint, it is light. It shows up as a lamp on the
+   primary button, a backlight under a poster in progress,
+   a lit progress line. Everything else is warm black,
+   warm paper, and type.
+   ========================================================= */
+:root{
+  --bg:#0B0806;
+  --bg2:#120D0A;
+  --bg3:#181110;
+  --ink:#F4ECE2;
+  --ink2:#A2938;
+  --mut:rgba(244,236,226,.44);
+  --line:rgba(244,236,226,.09);
+  --line2:rgba(244,236,226,.055);
+  --gold:#EFB25E;
+  --gold2:#FFD39A;
+  --goldGlow:rgba(239,178,94,.55);
+
+  --ui:"Instrument Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --disp:"Archivo","Instrument Sans",sans-serif;
+
+  --ease:cubic-bezier(.16,.84,.3,1);
+  --ease-settle:cubic-bezier(.2,1,.32,1);
+  --gut:clamp(18px,4.4vw,40px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color:var(--ink);font-family:var(--ui);overflow-x:hidden;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{min-height:100svh;background:var(--bg);overflow-x:hidden;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+body.lock{overflow:hidden}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+a{color:inherit;text-decoration:none;cursor:pointer}
+img{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+::selection{background:rgba(239,178,94,.3);color:#fff}
+
+/* film grain — 4% soft-light, hero only */
+.grain{position:fixed;inset:0;z-index:120;pointer-events:none;opacity:.05;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+
+/* ---------- type helpers ---------- */
+.disp{font-family:var(--disp);font-variation-settings:"wdth" 82,"wght" 820;letter-spacing:-.035em}
+.kicker{font:600 10.5px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+#top{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) var(--gut) 14px;
+  transition:background .35s var(--ease),border-color .35s}
+#top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(rgba(11,8,6,.82),rgba(11,8,6,.28) 58%,transparent);
+  transition:opacity .35s}
+#top.on::before{opacity:0}
+#top.on{background:rgba(15,11,9,.86);-webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);
+  border-bottom:1px solid var(--line2)}
+.logo{display:flex;align-items:baseline;gap:8px;font-family:var(--disp);
+  font-variation-settings:"wdth" 76,"wght" 800;font-size:21px;letter-spacing:-.045em;color:var(--ink)}
+.logo i{font-style:normal;font-family:var(--ui);font-weight:600;font-size:9.5px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--gold);transform:translateY(-1px)}
+.hact{display:flex;gap:10px}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);background:rgba(244,236,226,.03);
+  transition:transform .35s var(--ease-settle),background .25s,border-color .25s}
+.ic:active{transform:scale(.92)}
+.ic:hover{border-color:rgba(244,236,226,.18)}
+.ic svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero{position:relative;min-height:clamp(430px,74svh,620px);display:flex;align-items:flex-end;overflow:hidden}
+.hero-art{position:absolute;inset:0;z-index:0}
+.hero-art img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;
+  transform:scale(1.06);will-change:opacity,transform}
+.hero-art img.enter{animation:heroSwap .95s var(--ease) both}
+@keyframes heroSwap{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:scale(1.06)}}
+.hero-art::after{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(11,8,6,.55) 0%,rgba(11,8,6,.12) 26%,rgba(11,8,6,.62) 66%,var(--bg) 97%),
+    linear-gradient(90deg,rgba(11,8,6,.86) 0%,rgba(11,8,6,.28) 52%,transparent 76%);
+  pointer-events:none}
+.hero-in{position:relative;z-index:1;width:100%;max-width:1180px;margin:0 auto;
+  padding:0 var(--gut) clamp(26px,5vw,44px);display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.hero-in>*{animation:riseIn .8s var(--ease) both}
+.hero-in>*:nth-child(1){animation-delay:.04s}
+.hero-in>*:nth-child(2){animation-delay:.10s}
+.hero-in>*:nth-child(3){animation-delay:.16s}
+.hero-in>*:nth-child(4){animation-delay:.22s}
+@keyframes riseIn{from{opacity:0;transform:translateY(16px)}}
+.hero h1{max-width:14ch;font-family:var(--disp);font-variation-settings:"wdth" 79,"wght" 830;
+  font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:.93;letter-spacing:-.04em;
+  text-wrap:balance;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.55)}
+.chips{display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  font:500 11px/1 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:rgba(244,236,226,.62)}
+.chips b{color:var(--gold);font-weight:600}
+.chips .dot{width:3px;height:3px;border-radius:50%;background:rgba(244,236,226,.3)}
+.cta{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.btn-play{height:50px;padding:0 28px 0 23px;border-radius:999px;display:inline-flex;align-items:center;gap:9px;
+  background:var(--gold);color:#1A0F04;font:700 14px var(--ui);letter-spacing:-.005em;
+  box-shadow:0 10px 34px -14px rgba(239,178,94,.85),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .22s var(--ease-settle),box-shadow .3s}
+.btn-play:active{transform:scale(.97)}
+.btn-play svg{width:15px;height:15px;fill:#1A0F04;stroke:none}
+.btn-save{height:50px;padding:0 24px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(244,236,226,.17);background:rgba(244,236,226,.035);
+  font:600 13.5px var(--ui);letter-spacing:-.005em;color:var(--ink);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .25s,background .25s,transform .22s var(--ease-settle)}
+.btn-save:active{transform:scale(.97)}
+.btn-save.on{border-color:rgba(239,178,94,.5);color:var(--gold2)}
+.btn-save svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.hdots{position:absolute;right:var(--gut);bottom:calc(clamp(26px,5vw,44px) + 6px);z-index:2;display:flex;gap:6px}
+.hdots button{width:16px;height:3px;border-radius:2px;background:rgba(244,236,226,.22);transition:all .35s var(--ease)}
+.hdots .on{width:26px;background:var(--gold);box-shadow:0 0 10px var(--goldGlow)}
+
+/* =========================================================
+   GENRE PILLS
+   ========================================================= */
+.pills{display:flex;gap:8px;overflow-x:auto;padding:22px var(--gut) 6px;scrollbar-width:none;
+  max-width:1180px;margin-inline:auto}
+.pills::-webkit-scrollbar{display:none}
+.pills button{flex:0 0 auto;height:33px;padding:0 15px;border-radius:999px;
+  border:1px solid var(--line);font:500 12.5px var(--ui);letter-spacing:.005em;color:rgba(244,236,226,.72);
+  transition:all .28s var(--ease-settle)}
+.pills button.on{background:var(--gold);border-color:var(--gold);color:#1A0F04;font-weight:600;
+  box-shadow:0 6px 22px -12px var(--goldGlow)}
+
+/* =========================================================
+   SHELVES & POSTERS
+   ========================================================= */
+main{position:relative;z-index:1}
+.view{animation:viewIn .38s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
+.shelf{margin:26px 0 34px}
+.shelf-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:0 var(--gut);margin-bottom:14px;max-width:1180px;margin-inline:auto}
+.shelf-h h2{font:600 10.5px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:rgba(244,236,226,.5)}
+.shelf-h .more{font:600 11px/1 var(--ui);letter-spacing:.06em;color:var(--gold);opacity:.75}
+.track{display:flex;gap:13px;overflow-x:auto;padding:2px var(--gut) 4px;
+  scroll-snap-type:x proximity;scrollbar-width:none;max-width:1300px;margin-inline:auto}
+.track::-webkit-scrollbar{display:none}
+.shelf.grid-mode .track{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));
+  overflow:visible;max-width:1180px;gap:16px 13px;padding-top:4px}
+
+.card{flex:0 0 auto;width:clamp(110px,26.5vw,152px);scroll-snap-align:start;text-align:left;
+  animation:cardIn .6s var(--ease) both;animation-delay:calc(var(--k,0) * 26ms)}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}}
+.art{position:relative;aspect-ratio:2/3;border-radius:9px;overflow:hidden;background:#17110d;
+  box-shadow:0 0 0 1px rgba(244,236,226,.075),0 16px 34px -22px #000;isolation:isolate}
+.art img{width:100%;height:100%;object-fit:cover;
+  transition:filter .45s var(--ease),transform .5s var(--ease),opacity .4s}
+.card:active .art img{transform:scale(1.025)}
+.card:hover .art{box-shadow:0 0 0 1px rgba(239,178,94,.32),0 20px 44px -22px #000}
+.card:hover .art img{transform:scale(1.03)}
+
+/* light carries state -------------------------------------- */
+.card.seen .art img{filter:brightness(.6) saturate(.9)}
+.card.done .art img{filter:brightness(.4) saturate(.55) contrast(.95)}
+.art .warm{position:absolute;inset:auto 0 0;height:42%;opacity:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(239,178,94,.3),rgba(239,178,94,.06) 45%,transparent);
+  transition:opacity .5s var(--ease)}
+.card.seen .art .warm{opacity:1}
+.art .bar{position:absolute;left:0;bottom:0;height:2px;width:var(--p,0%);
+  background:var(--gold);box-shadow:0 0 10px var(--goldGlow),0 0 22px rgba(239,178,94,.5);
+  border-radius:0 2px 2px 0}
+.card.done .art::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(rgba(11,8,6,.12),rgba(11,8,6,.34))}
+.card.done .art .tick{position:absolute;top:8px;left:8px;width:15px;height:15px;border-radius:50%;
+  background:rgba(11,8,6,.62);border:1px solid rgba(244,236,226,.28);display:grid;place-items:center}
+.card.done .art .tick svg{width:8px;height:8px;stroke:rgba(244,236,226,.8);fill:none;stroke-width:3;stroke-linecap:round}
+
+.card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin-top:9px;font:500 12.5px/1.32 var(--ui);letter-spacing:-.008em;color:rgba(244,236,226,.93)}
+.card span{display:block;margin-top:3px;font:500 10.5px/1.2 var(--ui);letter-spacing:.015em;color:rgba(244,236,226,.38)}
+.card span.gold{color:rgba(239,178,94,.72)}
+
+/* =========================================================
+   BROWSE GRID
+   ========================================================= */
+.page{max-width:1180px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 78px) 0 20px}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 var(--gut);margin-bottom:16px}
+.page-h h1{font-family:var(--disp);font-variation-settings:"wdth" 84,"wght" 800;
+  font-size:clamp(1.7rem,4.6vw,2.4rem);letter-spacing:-.045em;line-height:1}
+.page-h p{font:500 11px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);padding-bottom:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 12px;
+  padding:0 var(--gut) 20px}
+.grid .card{width:auto}
+
+/* segmented control */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(244,236,226,.05);
+  border:1px solid var(--line2);margin:0 var(--gut) 18px}
+.seg button{height:32px;padding:0 16px;border-radius:999px;font:600 12px var(--ui);letter-spacing:.01em;
+  color:rgba(244,236,226,.55);transition:all .26s var(--ease-settle)}
+.seg button.on{background:rgba(244,236,226,.1);color:var(--ink)}
+
+/* =========================================================
+   LIST ROWS (settings / episodes / search)
+   ========================================================= */
+.group{margin:0 0 26px}
+.group-h{padding:0 var(--gut) 9px;font:600 10px/1 var(--ui);letter-spacing:.2em;
+  text-transform:uppercase;color:rgba(244,236,226,.34)}
+.rows{margin:0 var(--gut);border-top:1px solid var(--line2)}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:13px 2px;
+  border-bottom:1px solid var(--line2);transition:background .2s}
+.row:hover{background:rgba(244,236,226,.02)}
+.row .lbl{font:500 14px/1.3 var(--ui);letter-spacing:-.005em;color:rgba(244,236,226,.92);flex:1}
+.row .val{font:500 13px var(--ui);color:var(--mut);display:flex;align-items:center;gap:7px}
+.row .val.gold{color:rgba(239,178,94,.82)}
+.row svg.chev{width:13px;height:13px;stroke:rgba(244,236,226,.28);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* =========================================================
+   EPISODE LIST — numbers set like a timecode
+   ========================================================= */
+.eps{margin:26px var(--gut) 0;border-top:1px solid var(--line2)}
+.ep{display:flex;align-items:center;gap:14px;width:100%;padding:14px 2px;border-bottom:1px solid var(--line2);
+  transition:background .2s}
+.ep:hover{background:rgba(244,236,226,.02)}
+.ep .n{font-family:var(--disp);font-variation-settings:"wdth" 100,"wght" 700;
+  font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:.04em;
+  color:rgba(239,178,94,.6);width:2.6ch;flex:0 0 auto}
+.ep.now .n{color:var(--gold)}
+.ep-in{flex:1;min-width:0}
+.ep-in b{display:block;font:500 13.5px/1.3 var(--ui);color:rgba(244,236,226,.9);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-in span{display:block;margin-top:3px;font:500 11px var(--ui);letter-spacing:.02em;color:rgba(244,236,226,.36)}
+.ep .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 9px var(--goldGlow);flex:0 0 auto}
+.ep .rt{font-variant-numeric:tabular-nums;font:500 11.5px var(--ui);color:rgba(244,236,226,.36)}
+
+/* =========================================================
+   TAB BAR
+   ========================================================= */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;justify-content:center;
+  padding:0 16px calc(env(safe-area-inset-bottom,0px) + 12px);pointer-events:none}
+.tabbar{pointer-events:auto;display:flex;gap:2px;padding:7px;border-radius:26px;
+  background:rgba(21,15,12,.9);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);
+  border:1px solid rgba(244,236,226,.08);
+  box-shadow:0 18px 44px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.07)}
+.tabbar button{position:relative;width:62px;height:46px;border-radius:19px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;color:rgba(244,236,226,.42);
+  transition:color .28s var(--ease),background .28s}
+.tabbar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .34s var(--ease-settle)}
+.tabbar button.on{color:var(--gold)}
+.tabbar button.on svg{transform:translateY(-1px)}
+.tabbar button.on svg{filter:drop-shadow(0 0 9px var(--goldGlow))}
+.tabbar span{font:500 9px/1 var(--ui);letter-spacing:.03em;opacity:.9}
+
+/* =========================================================
+   DETAIL
+   ========================================================= */
+.detail{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;
+  animation:detailIn .42s var(--ease) both}
+@keyframes detailIn{from{opacity:0;transform:translateY(26px)}}
+.d-bar{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) var(--gut) 14px;pointer-events:none;
+  background:linear-gradient(rgba(11,8,6,.7),transparent)}
+.d-bar button{pointer-events:auto}
+.d-art{position:relative;height:min(58svh,440px);overflow:hidden}
+.d-art img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.d-art::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(11,8,6,.3) 0%,rgba(11,8,6,.1) 34%,rgba(11,8,6,.72) 74%,var(--bg) 99%)}
+.d-head{position:relative;z-index:2;margin-top:-92px;padding:0 var(--gut);
+  max-width:820px;margin-inline:auto;animation:riseIn .6s var(--ease) both}
+.d-head h1{font-family:var(--disp);font-variation-settings:"wdth" 80,"wght" 830;
+  font-size:clamp(1.8rem,5.4vw,2.9rem);line-height:.95;letter-spacing:-.042em;color:#fff;
+  text-wrap:balance;text-shadow:0 2px 26px rgba(0,0,0,.5)}
+.d-head .chips{margin-top:12px}
+.d-head .cta{margin-top:18px}
+.d-osynopsis{max-width:820px;margin:22px auto 0;padding:0 var(--gut);
+  font:400 14px/1.62 var(--ui);color:rgba(244,236,226,.66);letter-spacing:-.003em}
+.d-secttl{max-width:820px;margin:30px auto 0;padding:0 var(--gut);
+  display:flex;align-items:baseline;justify-content:space-between}
+.d-secttl h2{font:600 10.5px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:rgba(244,236,226,.5)}
+.d-secttl span{font:500 11px var(--ui);color:var(--mut)}
+.detail .eps{padding:0 var(--gut)}
+.d-foot{height:60px}
+
+/* =========================================================
+   PLAYER
+   ========================================================= */
+.player{position:fixed;inset:0;z-index:70;background:#000;display:grid;place-items:center;
+  animation:detailIn .3s var(--ease) both;overflow:hidden}
+.player img.frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;filter:brightness(.78)}
+.player .scrim{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 40%,transparent 30%,rgba(0,0,0,.55) 100%)}
+.pskin{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;
+  justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px calc(env(safe-area-inset-bottom,0px) + 22px);
+  transition:opacity .35s var(--ease)}
+.pskin.hide{opacity:0;pointer-events:none}
+.ptop{display:flex;align-items:center;gap:12px}
+.ptop .meta b{display:block;font:600 14px var(--ui);letter-spacing:-.01em}
+.ptop .meta span{display:block;margin-top:2px;font:500 11px var(--ui);color:rgba(244,236,226,.5)}
+.pmid{display:flex;align-items:center;justify-content:center;gap:54px}
+.pmid button{width:52px;height:52px;display:grid;place-items:center;opacity:.9}
+.pmid .big{width:78px;height:78px;border-radius:50%;border:1px solid rgba(244,236,226,.28);
+  background:rgba(11,8,6,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:1}
+.pbot{gap:10px;display:flex;flex-direction:column}
+.ptimes{display:flex;justify-content:space-between;font:500 11px var(--ui);
+  font-variant-numeric:tabular-nums;color:rgba(244,236,226,.55);letter-spacing:.03em}
+.pscr{position:relative;height:3px;border-radius:2px;background:rgba(244,236,226,.16)}
+.pscr i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.pscr .buf{background:rgba(244,236,226,.22);width:72%}
+.pscr .fill{background:var(--gold);width:38%;box-shadow:0 0 12px var(--goldGlow)}
+.pscr b{position:absolute;top:50%;left:38%;width:11px;height:11px;border-radius:50%;background:var(--gold2);
+  transform:translate(-50%,-50%);box-shadow:0 0 14px var(--goldGlow)}
+.nextup{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:3;
+  display:flex;align-items:center;gap:11px;padding:8px 14px 8px 8px;border-radius:14px;
+  background:rgba(21,15,12,.82);border:1px solid rgba(244,236,226,.1);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.nextup img{width:34px;height:48px;object-fit:cover;border-radius:7px}
+.nextup b{display:block;font:600 12px var(--ui)}
+.nextup span{display:block;margin-top:2px;font:500 10px var(--ui);color:rgba(244,236,226,.45)}
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+.search{position:fixed;inset:0;z-index:65;background:rgba(8,6,5,.96);
+  -webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);animation:detailIn .3s var(--ease) both;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 0 0;overflow-y:auto}
+.srow{display:flex;gap:12px;align-items:center;padding:0 var(--gut) 18px}
+.sinput{flex:1;height:46px;border-radius:999px;background:rgba(244,236,226,.06);
+  border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px;
+  transition:border-color .25s,box-shadow .25s}
+.sinput:focus-within{border-color:rgba(239,178,94,.5);box-shadow:0 0 0 3px rgba(239,178,94,.12)}
+.sinput input{flex:1;background:none;border:0;outline:none;color:var(--ink);font:500 14px var(--ui)}
+.sinput input::placeholder{color:rgba(244,236,226,.32)}
+.sres{padding:4px 0 40px}
+.sitem{display:flex;gap:13px;align-items:center;width:100%;padding:10px var(--gut);
+  animation:riseIn .5s var(--ease) both;animation-delay:calc(var(--k,0)*30ms)}
+.sitem img{width:44px;height:64px;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px var(--line2)}
+.sitem .si b{display:block;font:500 13.5px var(--ui)}
+.sitem .si span{display:block;margin-top:3px;font:500 11px var(--ui);color:var(--mut)}
+
+/* =========================================================
+   SKELETON / FAIL
+   ========================================================= */
+@keyframes shimmer{0%{background-position:-220px 0}100%{background-position:320px 0}}
+.sk{background:linear-gradient(90deg,#171110 0%,#221917 50%,#171110 100%);
+  background-size:340px 100%;animation:shimmer 1.5s linear infinite;border-radius:9px}
+.sk-art{aspect-ratio:2/3;width:100%}
+.sk-line{height:10px;margin-top:10px;border-radius:4px}
+.fail{margin:60px var(--gut);text-align:center}
+.fail b{display:block;font-family:var(--disp);font-variation-settings:"wdth" 84,"wght" 750;
+  font-size:20px;letter-spacing:-.03em;margin-bottom:8px}
+.fail p{font:400 13.5px/1.6 var(--ui);color:var(--mut);max-width:34ch;margin:0 auto 18px}
+.fail button{height:40px;padding:0 20px;border-radius:999px;border:1px solid var(--line);font:600 13px var(--ui)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:90;
+  transform:translate(-50%,14px);opacity:0;pointer-events:none;transition:all .32s var(--ease-settle);
+  display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;
+  background:rgba(26,18,14,.95);border:1px solid rgba(244,236,226,.1);
+  box-shadow:0 18px 40px -16px #000}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast i{width:22px;height:22px;border-radius:50%;background:var(--gold);display:grid;place-items:center;
+  box-shadow:0 0 16px var(--goldGlow)}
+.toast i svg{width:11px;height:11px;stroke:#1A0F04;fill:none;stroke-width:3;stroke-linecap:round}
+.toast b{font:600 12.5px var(--ui);letter-spacing:-.005em}
+
+/* =========================================================
+   MOTION / RESPONSIVE
+   ========================================================= */
+@media (min-width:900px){
+  .shelf-h,.track{padding-inline:40px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:24px 18px}
+  .hero{min-height:560px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .hero-art img{transform:none}
+}
+</style>
+</head>
+<body data-v="home">
+<div class="grain" aria-hidden="true"></div>
+
+<header id="top">
+  <a class="logo" href="#" id="logo">nightreel<i>anime</i></a>
+  <div class="hact">
+    <button class="ic" id="sbtn" aria-label="Search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ============ HOME ============ -->
+<section class="view" id="v-home">
+  <div class="hero" id="hero">
+    <div class="hero-art" id="hart"></div>
+    <div class="hero-in" id="hcin">
+      <div class="sk sk-line" style="width:110px;height:9px"></div>
+      <div class="sk" style="width:min(78%,420px);height:64px;border-radius:8px"></div>
+      <div class="sk sk-line" style="width:200px"></div>
+    </div>
+    <div class="hdots" id="hdots"></div>
+  </div>
+  <div class="pills" id="hpills"></div>
+  <div id="rows"></div>
+</section>
+
+<!-- ============ BROWSE ============ -->
+<section class="view page" id="v-browse" hidden>
+  <div class="page-h"><h1>Browse</h1><p id="bcount"></p></div>
+  <div class="pills" id="bpills" style="padding-top:0"></div>
+  <div class="grid" id="bgrid"></div>
+</section>
+
+<!-- ============ MY LIST ============ -->
+<section class="view page" id="v-list" hidden>
+  <div class="page-h"><h1>My List</h1></div>
+  <div class="seg" id="lseg">
+    <button class="on" data-t="list">Watchlist</button>
+    <button data-t="hist">History</button>
+  </div>
+  <div class="grid" id="lgrid"></div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="view page" id="v-set" hidden>
+  <div class="page-h"><h1>Settings</h1></div>
+  <div class="group">
+    <div class="group-h">Playback</div>
+    <div class="rows">
+      <button class="row"><span class="lbl">Autoplay next episode</span><span class="val">On</span></button>
+      <button class="row"><span class="lbl">Default quality</span><span class="val gold">Auto<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
+      <button class="row"><span class="lbl">Skip intro</span><span class="val">After 3s</span></button>
+    </div>
+  </div>
+  <div class="group">
+    <div class="group-h">Subtitles</div>
+    <div class="rows">
+      <button class="row"><span class="lbl">Language</span><span class="val">English<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
+      <button class="row"><span class="lbl">Text size</span><span class="val">Medium</span></button>
+      <button class="row"><span class="lbl">Background</span><span class="val">Soft</span></button>
+    </div>
+  </div>
+  <div class="group">
+    <div class="group-h">App</div>
+    <div class="rows">
+      <button class="row"><span class="lbl">Catalog language</span><span class="val">Japanese<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
+      <button class="row"><span class="lbl">Clear watch history</span><span class="val"></span></button>
+    </div>
+  </div>
+  <p style="padding:4px var(--gut) 10px;font:500 10.5px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:rgba(244,236,226,.22)">Concept build — not the shipped app</p>
+</section>
+
+<!-- ============ TABS ============ -->
+<nav id="tabs" aria-label="Main">
+  <div class="tabbar" id="tabbar">
+    <button class="on" data-v="home" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V20h-5v-5.4H9V20H4z"/></svg><span>Home</span>
+    </button>
+    <button data-v="browse" aria-label="Browse">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span>Browse</span>
+    </button>
+    <button data-v="list" aria-label="My List">
+      <svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg><span>My List</span>
+    </button>
+    <button data-v="set" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2.2"/><circle cx="9" cy="16.5" r="2.2"/></svg><span>Settings</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============ OVERLAYS ============ -->
+<div class="detail" id="dt" hidden>
+  <div class="d-bar">
+    <button class="ic" id="dx" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div id="dbody"></div>
+</div>
+
+<div class="player" id="pl" hidden></div>
+
+<div class="search" id="sc" hidden>
+  <div class="srow">
+    <label class="sinput">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(244,236,226,.45)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <input id="q" type="search" placeholder="Search anime" autocomplete="off" enterkeyhint="search" aria-label="Search anime">
+    </label>
+    <button class="ic" id="sx" aria-label="Close search">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="sres" id="sr"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>
+  <b id="toastt">Added to My List</b>
+</div>
+
+<script>
+/* =========================================================
+   Nightreel concept — real TMDB data, same screens as the app.
+   Nothing here is wired into index.html.
+   ========================================================= */
+const KEY = "303f593c092fd86acde4a524ab7cb8b4";
+const API = "https://api.themoviedb.org/3";
+const IMG = "https://image.tmdb.org/t/p/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const img = (p, size) => p ? IMG + (size || "w500") + p : "";
+const iso = d => d.toISOString().slice(0, 10);
+const posterSize = () => (devicePixelRatio > 2 ? "w500" : "w342");
+
+async function get(path, params) {
+  const u = new URL(API + path);
+  u.searchParams.set("api_key", KEY);
+  u.searchParams.set("language", "en-US");
+  Object.entries(params || {}).forEach(([k, v]) => { if (v != null) u.searchParams.set(k, v); });
+  const r = await fetch(u.toString());
+  if (!r.ok) throw new Error("TMDB " + r.status);
+  return r.json();
+}
+
+/* ---------- normalize ---------- */
+function norm(x, type) {
+  return {
+    id: x.id,
+    type: type || x.media_type || "tv",
+    title: x.name || x.title || "Untitled",
+    poster: x.poster_path,
+    backdrop: x.backdrop_path,
+    year: (x.first_air_date || x.release_date || "").slice(0, 4),
+    vote: x.vote_average || 0,
+    overview: x.overview || "",
+    eps: x.number_of_episodes || null,
+    genres: (x.genre_ids || []).slice(0, 2)
+  };
+}
+
+const ANIME_TV = { with_genres: "16", with_origin_country: "JP" };
+const D90 = iso(new Date(Date.now() - 90 * 864e5));
+const D180 = iso(new Date(Date.now() - 180 * 864e5));
+
+const state = {
+  hero: [], heroI: 0, timer: null,
+  trending: [], season: [], top: [], films: [],
+  saved: new Set(), hist: [], found: [],
+  browseGenre: "", listTab: "list"
+};
+
+/* =========================================================
+   HERO
+   ========================================================= */
+function paintHero(i) {
+  const list = state.hero;
+  if (!list.length) return;
+  state.heroI = (i + list.length) % list.length;
+  const s = list[state.heroI];
+
+  const art = $("#hart");
+  art.innerHTML = `<img src="${img(s.backdrop, "w1280")}" alt="" class="enter">`;
+
+  $("#hcin").innerHTML = `
+    <span class="kicker">${state.heroI === 0 ? "Trending now" : "Tonight's pick"}</span>
+    <h1>${esc(s.title)}</h1>
+    <div class="chips">
+      <b>${s.vote ? s.vote.toFixed(1) : "—"}</b>
+      <i class="dot"></i>
+      <span>${esc(s.year || "—")}</span>
+      ${s.eps ? `<i class="dot"></i><span>${s.eps} eps</span>` : ""}
+      <i class="dot"></i><span>Sub · Dub</span>
+    </div>
+    <div class="cta">
+      <button class="btn-play" data-play="${s.type}:${s.id}">
+        <svg viewBox="0 0 24 24"><path d="M7 4.6c0-.9 1-1.4 1.7-1L20 11.3c.7.4.7 1.4 0 1.8L8.7 20.4c-.7.4-1.7-.1-1.7-1z"/></svg>
+        Play
+      </button>
+      <button class="btn-save ${state.saved.has(s.type + s.id) ? "on" : ""}" data-save="${s.type}:${s.id}">
+        <svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg>
+        ${state.saved.has(s.type + s.id) ? "In My List" : "My List"}
+      </button>
+    </div>`;
+
+  $("#hdots").innerHTML = list.map((x, k) =>
+    `<button data-i="${k}" class="${k === state.heroI ? "on" : ""}" aria-label="Featured ${k + 1}"></button>`).join("");
+}
+
+function cycleHero(dir) {
+  if (state.hero.length < 2) return;
+  clearTimeout(state.timer);
+  paintHero(state.heroI + dir);
+  state.timer = setTimeout(() => cycleHero(1), 9000);
+}
+
+/* =========================================================
+   SHELVES
+   ========================================================= */
+function cardHTML(s, k, opts) {
+  opts = opts || {};
+  const prog = opts.prog;
+  const done = opts.done;
+  const seen = prog != null;
+  const cls = ["card", seen ? "seen" : "", done ? "done" : ""].filter(Boolean).join(" ");
+  const meta = done
+    ? `<span>Watched</span>`
+    : seen
+      ? `<span class="gold">${Math.round(prog * 100)}% · resume</span>`
+      : `<span>${esc(s.year || "")}${s.vote ? " · " + s.vote.toFixed(1) : ""}</span>`;
+  return `<button class="${cls}" style="--k:${k}" data-open="${s.type}:${s.id}">
+    <div class="art">
+      <img loading="lazy" src="${img(s.poster, posterSize())}" alt="">
+      ${seen ? `<div class="warm"></div><i class="bar" style="--p:${Math.round(prog * 100)}%"></i>` : ""}
+      ${done ? `<span class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>` : ""}
+    </div>
+    <b>${esc(s.title)}</b>
+    ${meta}
+  </button>`;
+}
+
+function shelf(id, title, items, opts) {
+  opts = opts || {};
+  const cards = items.map((s, k) => {
+    const o = {};
+    if (opts.states && opts.states[k] != null) o.prog = opts.states[k];
+    if (opts.done && opts.done.includes(k)) o.done = true;
+    return cardHTML(s, k, o);
+  }).join("");
+  return `<section class="shelf" data-shelf="${id}">
+    <div class="shelf-h"><h2>${title}</h2>${opts.more ? `<span class="more">See all</span>` : ""}</div>
+    <div class="track">${cards}</div>
+  </section>`;
+}
+
+function renderRows() {
+  const cont = $("#rows");
+  const histStates = state.hist.map((x, k) => 0.18 + ((k * 17) % 62) / 100);
+  cont.innerHTML = [
+    shelf("hist", "Continue Watching", state.hist, { states: histStates }),
+    shelf("season", "This Season", state.season, { more: true }),
+    shelf("trend", "Fresh &amp; Trending", state.trending, { more: true }),
+    shelf("top", "Top Rated", state.top, { more: true }),
+    shelf("films", "Anime Films", state.films, { more: true })
+  ].join("");
+}
+
+/* =========================================================
+   DETAIL
+   ========================================================= */
+let current = null;
+
+async function openDetail(s) {
+  current = s;
+  const dt = $("#dt");
+  dt.hidden = false;
+  document.body.classList.add("lock");
+  dt.scrollTop = 0;
+
+  const saved = state.saved.has(s.type + s.id);
+  $("#dbody").innerHTML = `
+    <div class="d-art"><img src="${img(s.backdrop || s.poster, "w1280")}" alt=""></div>
+    <div class="d-head">
+      <h1>${esc(s.title)}</h1>
+      <div class="chips">
+        <b>${s.vote ? s.vote.toFixed(1) : "—"}</b><i class="dot"></i>
+        <span>${esc(s.year || "—")}</span>
+        ${s.eps ? `<i class="dot"></i><span>${s.eps} eps</span>` : ""}
+        <i class="dot"></i><span>Sub · Dub</span>
+      </div>
+      <div class="cta">
+        <button class="btn-play" data-play="${s.type}:${s.id}">
+          <svg viewBox="0 0 24 24"><path d="M7 4.6c0-.9 1-1.4 1.7-1L20 11.3c.7.4.7 1.4 0 1.8L8.7 20.4c-.7.4-1.7-.1-1.7-1z"/></svg>
+          Play
+        </button>
+        <button class="btn-save ${saved ? "on" : ""}" data-save="${s.type}:${s.id}">
+          <svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.4-6 4.4z"/></svg>
+          ${saved ? "In My List" : "My List"}
+        </button>
+      </div>
+    </div>
+    <p class="d-osynopsis">${esc(s.overview || "No description yet.")}</p>
+    ${s.type === "tv" ? `
+      <div class="d-secttl"><h2>Episodes</h2><span id="epmeta">Season 1</span></div>
+      <div class="eps" id="eps">
+        ${[0,1,2,3,4,5].map(k => `<div class="ep"><span class="n">${String(k + 1).padStart(2, "0")}</span>
+          <div class="ep-in"><b class="sk sk-line" style="width:${60 + (k % 3) * 8}%;height:11px"></b></div></div>`).join("")}
+      </div>` : ""}
+    <div class="d-foot"></div>`;
+
+  if (s.type !== "tv") return;
+  try {
+    const data = await get(`/tv/${s.id}/season/1`);
+    const eps = (data.episodes || []).slice(0, 24);
+    if (!eps.length) throw new Error("no eps");
+    $("#epmeta").textContent = `${eps.length} episodes`;
+    $("#eps").innerHTML = eps.map((e, k) => {
+      const runtime = e.runtime ? e.runtime + " min" : "";
+      const now = k === 1;
+      return `<button class="ep ${now ? "now" : ""}" data-play="${s.type}:${s.id}">
+        <span class="n">${String(e.episode_number).padStart(2, "0")}</span>
+        <div class="ep-in"><b>${esc(e.name || "Episode " + e.episode_number)}</b>
+          <span>${esc(e.air_date || "")}${runtime ? " · " + runtime : ""}</span></div>
+        ${now ? `<i class="dot"></i>` : ""}
+      </button>`;
+    }).join("");
+  } catch (e) {
+    $("#epmeta").textContent = "Season 1";
+    $("#eps").innerHTML = Array.from({ length: 8 }, (_, k) =>
+      `<button class="ep" data-play="${s.type}:${s.id}">
+        <span class="n">${String(k + 1).padStart(2, "0")}</span>
+        <div class="ep-in"><b>Episode ${k + 1}</b><span>24 min</span></div>
+      </button>`).join("");
+  }
+}
+
+function closeDetail() {
+  $("#dt").hidden = true;
+  document.body.classList.remove("lock");
+  current = null;
+}
+
+/* =========================================================
+   PLAYER (a still frame — this is a skin test)
+   ========================================================= */
+function openPlayer(s) {
+  const pl = $("#pl");
+  pl.hidden = false;
+  document.body.classList.add("lock");
+  pl.innerHTML = `
+    <img class="frame" src="${img(s.backdrop || s.poster, "w1280")}" alt="">
+    <div class="scrim"></div>
+    <div class="pskin" id="pskin">
+      <div class="ptop">
+        <button class="ic" data-pclose aria-label="Close player">
+          <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <div class="meta"><b>${esc(s.title)}</b><span>Season 1 · Episode 7</span></div>
+      </div>
+      <div class="pmid">
+        <button aria-label="Back 10 seconds">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F4ECE2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="14.8" text-anchor="middle" fill="#F4ECE2" stroke="none" font-family="Instrument Sans,sans-serif" font-size="7" font-weight="700">10</text></svg>
+        </button>
+        <button class="big" aria-label="Pause">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#F4ECE2"><rect x="5.5" y="4" width="4.6" height="16" rx="2"/><rect x="13.9" y="4" width="4.6" height="16" rx="2"/></svg>
+        </button>
+        <button aria-label="Forward 10 seconds">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F4ECE2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="14.8" text-anchor="middle" fill="#F4ECE2" stroke="none" font-family="Instrument Sans,sans-serif" font-size="7" font-weight="700">10</text></svg>
+        </button>
+      </div>
+      <div class="pbot">
+        <div class="ptimes"><span>08:12</span><span>-13:48</span></div>
+        <div class="pscr"><i class="buf"></i><i class="fill"></i><b></b></div>
+      </div>
+    </div>
+    <button class="nextup">
+      <img src="${img(s.poster, posterSize())}" alt="">
+      <div><b>Next episode</b><span>Episode 8 · 8s</span></div>
+    </button>`;
+  pl.onclick = e => {
+    if (e.target.closest("[data-pclose]")) { closePlayer(); return; }
+    if (e.target.closest(".nextup")) return;
+    const skin = $("#pskin");
+    if (skin) skin.classList.toggle("hide");
+  };
+}
+
+function closePlayer() {
+  const pl = $("#pl");
+  pl.hidden = true;
+  pl.innerHTML = "";
+  if (!$("#dt").hidden) { /* keep detail locked */ } else document.body.classList.remove("lock");
+}
+
+/* =========================================================
+   SAVE / TOAST
+   ========================================================= */
+let toastT = null;
+function toast(msg) {
+  $("#toastt").textContent = msg;
+  const t = $("#toast");
+  t.classList.add("on");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("on"), 2100);
+}
+
+function toggleSave(key) {
+  const [type, id] = key.split(":");
+  const on = state.saved.has(type + id);
+  if (on) state.saved.delete(type + id);
+  else state.saved.add(type + id);
+  document.querySelectorAll(`[data-save="${key}"]`).forEach(b => {
+    b.classList.toggle("on", !on);
+    const label = b.lastChild;
+    if (label && label.nodeType === 3) label.textContent = !on ? "In My List" : "My List";
+  });
+  toast(!on ? "Added to My List" : "Removed from My List");
+  renderList();
+}
+
+/* =========================================================
+   BROWSE
+   ========================================================= */
+const GENRES = [
+  { id: "", label: "All" },
+  { id: "10759", label: "Action" },
+  { id: "10765", label: "Fantasy" },
+  { id: "18", label: "Drama" },
+  { id: "35", label: "Comedy" },
+  { id: "9648", label: "Mystery" },
+  { id: "10749", label: "Romance" }
+];
+
+function paintPills(target, active, onPick) {
+  const el = $(target);
+  el.innerHTML = GENRES.map(g =>
+    `<button data-g="${g.id}" class="${g.id === active ? "on" : ""}">${g.label}</button>`).join("");
+  el.onclick = e => {
+    const b = e.target.closest("button[data-g]");
+    if (b) onPick(b.dataset.g);
+  };
+}
+
+async function loadBrowse(genre) {
+  state.browseGenre = genre;
+  paintPills("#bpills", genre, g => loadBrowse(g));
+  const grid = $("#bgrid");
+  grid.innerHTML = Array.from({ length: 12 }, () =>
+    `<div class="card"><div class="sk sk-art"></div><div class="sk sk-line" style="width:80%"></div></div>`).join("");
+  try {
+    const params = Object.assign({}, ANIME_TV, {
+      sort_by: "popularity.desc", "vote_count.gte": 10, page: 1
+    });
+    if (genre) params.with_genres = "16," + genre;
+    const d = await get("/discover/tv", params);
+    const items = (d.results || []).map(x => norm(x, "tv")).filter(x => x.poster);
+    $("#bcount").textContent = items.length + " titles";
+    grid.innerHTML = items.map((s, k) => cardHTML(s, k)).join("");
+  } catch (e) {
+    grid.innerHTML = "";
+    $("#bcount").textContent = "";
+  }
+}
+
+/* =========================================================
+   MY LIST
+   ========================================================= */
+function renderList() {
+  const mode = state.listTab || "list";
+  const all = [].concat(state.trending, state.season, state.top, state.films);
+  const items = mode === "list"
+    ? all.filter(s => state.saved.has(s.type + s.id))
+    : state.hist;
+  const grid = $("#lgrid");
+  if (!items.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:56px 0;text-align:center">
+      <div style="font-family:var(--disp);font-variation-settings:'wdth' 84,'wght' 760;font-size:19px;letter-spacing:-.03em;margin-bottom:7px">Nothing saved yet</div>
+      <div style="font:400 13px/1.6 var(--ui);color:var(--mut);max-width:28ch;margin:0 auto">Tap My List on any series and it lands here.</div>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = items.map((s, k) => cardHTML(s, k)).join("");
+}
+
+/* =========================================================
+   NAV
+   ========================================================= */
+const VIEWS = ["home", "browse", "list", "set"];
+
+function go(v) {
+  document.body.dataset.v = v;
+  VIEWS.forEach(x => { $("#v-" + x).hidden = x !== v; });
+  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  window.scrollTo(0, 0);
+  if (v === "browse" && !$("#bgrid").children.length) loadBrowse("");
+  if (v === "list") renderList();
+}
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+let searchT = null;
+function openSearch() {
+  $("#sc").hidden = false;
+  document.body.classList.add("lock");
+  setTimeout(() => $("#q").focus(), 120);
+}
+function closeSearch() {
+  $("#sc").hidden = true;
+  if ($("#dt").hidden && $("#pl").hidden) document.body.classList.remove("lock");
+  $("#q").value = "";
+  $("#sr").innerHTML = "";
+}
+
+async function doSearch(q) {
+  if (!q.trim()) { $("#sr").innerHTML = ""; return; }
+  try {
+    const d = await get("/search/multi", { query: q, include_adult: "false" });
+    const items = (d.results || [])
+      .filter(x => x.media_type === "tv" || x.media_type === "movie")
+      .map(x => norm(x))
+      .filter(x => x.poster)
+      .slice(0, 14);
+    state.found = items;
+    $("#sr").innerHTML = items.map((s, k) =>
+      `<button class="sitem" style="--k:${k}" data-open="${s.type}:${s.id}">
+        <img src="${img(s.poster, "w185")}" alt="">
+        <div class="si"><b>${esc(s.title)}</b><span>${esc(s.year || "—")} · ${s.type === "tv" ? "Series" : "Film"}</span></div>
+      </button>`).join("") || `<p style="padding:20px var(--gut);font:400 13.5px var(--ui);color:var(--mut)">No results for “${esc(q)}”.</p>`;
+  } catch (e) { /* silent */ }
+}
+
+/* =========================================================
+   GLOBAL DELEGATION
+   ========================================================= */
+function findItem(type, id) {
+  return [].concat(state.hero, state.trending, state.season, state.top, state.films,
+    state.hist, state.found).find(x => x && String(x.id) === id && x.type === type);
+}
+
+document.addEventListener("click", e => {
+  const open = e.target.closest("[data-open]");
+  if (open) {
+    const [type, id] = open.dataset.open.split(":").map(x => x.replace(/^:/, ""));
+    const s = findItem(type, id);
+    if (!s) return;
+    if (!$("#sc").hidden) closeSearch();
+    openDetail(s);
+    return;
+  }
+  const play = e.target.closest("[data-play]");
+  if (play) {
+    const [type, id] = play.dataset.play.split(":");
+    const s = findItem(type, id);
+    if (s) openPlayer(s);
+    return;
+  }
+  const save = e.target.closest("[data-save]");
+  if (save) { toggleSave(save.dataset.save); return; }
+  if (e.target.closest("#dx")) { closeDetail(); return; }
+  if (e.target.closest("#sbtn")) { openSearch(); return; }
+  if (e.target.closest("#sx")) { closeSearch(); return; }
+  if (e.target.closest(".hdots button")) {
+    const i = +e.target.closest("button").dataset.i;
+    clearTimeout(state.timer);
+    paintHero(i);
+    state.timer = setTimeout(() => cycleHero(1), 9000);
+    return;
+  }
+  const tab = e.target.closest("#tabbar button");
+  if (tab) { go(tab.dataset.v); return; }
+  const seg = e.target.closest("#lseg button");
+  if (seg) {
+    state.listTab = seg.dataset.t;
+    document.querySelectorAll("#lseg button").forEach(b => b.classList.toggle("on", b === seg));
+    renderList();
+  }
+});
+
+$("#q").addEventListener("input", e => {
+  clearTimeout(searchT);
+  const v = e.target.value;
+  searchT = setTimeout(() => doSearch(v), 320);
+});
+
+$("#logo").addEventListener("click", e => { e.preventDefault(); go("home"); });
+
+window.addEventListener("scroll", () => {
+  $("#top").classList.toggle("on", window.scrollY > 18);
+}, { passive: true });
+
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!$("#pl").hidden) closePlayer();
+  else if (!$("#sc").hidden) closeSearch();
+  else if (!$("#dt").hidden) closeDetail();
+});
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+(async function boot() {
+  try {
+    const [trend, season, top, films] = await Promise.all([
+      get("/trending/tv/week", { page: 1 }),
+      get("/discover/tv", Object.assign({}, ANIME_TV, {
+        sort_by: "popularity.desc", "vote_count.gte": 3, "first_air_date.gte": D90, page: 1
+      })),
+      get("/discover/tv", Object.assign({}, ANIME_TV, {
+        sort_by: "vote_average.desc", "vote_count.gte": 200, page: 1
+      })),
+      get("/discover/movie", {
+        with_genres: "16", with_original_language: "ja", sort_by: "popularity.desc",
+        "vote_count.gte": 60, page: 1
+      })
+    ]);
+
+    const animeOnly = list => (list || [])
+      .filter(x => (x.genre_ids || []).includes(16))
+      .map(x => norm(x, "tv"))
+      .filter(x => x.poster);
+
+    state.trending = animeOnly(trend.results).slice(0, 12);
+    state.season = animeOnly(season.results).slice(0, 12);
+    const topAll = animeOnly(top.results);
+    state.hist = topAll.slice(0, 5);
+    state.top = topAll.slice(5, 17);
+    state.films = (films.results || []).map(x => norm(x, "movie")).filter(x => x.poster).slice(0, 12);
+
+    const heroPool = animeOnly(trend.results).filter(x => x.backdrop);
+    state.hero = (heroPool.length ? heroPool : state.season.concat(state.top)).filter(x => x.backdrop).slice(0, 4);
+
+    [state.trending[1], state.season[0]].forEach(x => { if (x) state.saved.add("tv" + x.id); });
+
+    paintHero(0);
+    state.timer = setTimeout(() => cycleHero(1), 9000);
+
+    renderRows();
+    paintPills("#hpills", "", g => { go("browse"); loadBrowse(g); });
+    document.body.classList.add("ready");
+  } catch (e) {
+    $("#hcin").innerHTML = `<div class="fail" style="margin:0">
+      <b>Can't reach the catalog</b>
+      <p>TMDB didn't answer. If you're offline or on a blocked network, this preview has nothing to show.</p>
+      <button onclick="location.reload()">Try again</button>
+    </div>`;
+    $("#hart").innerHTML = "";
+    $("#rows").innerHTML = "";
+  }
+})();
+</script>
+</body>
+</html>
