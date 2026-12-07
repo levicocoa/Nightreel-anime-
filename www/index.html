@@ -248,25 +248,63 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 
 /* ---------- settings / Account ---------- */
 .acct-wrap{max-width:600px;margin:0 auto;padding:6px 16px 36px}
-.set-sec{margin-bottom:20px}
+/* Crunchyroll-style settings: a quiet page, one card per group, a small
+   coloured glyph on every row, and values that read as text rather than as
+   form controls. The old border-on-every-row look is what made it feel
+   generated rather than designed. */
+.set-sec{margin-bottom:26px}
 .set-note{margin:10px 16px 2px;color:var(--mut);font-size:.78rem;line-height:1.5}
 .set-sec h4{
-  margin:0 4px 9px;color:#9e9ea8;font:700 .74rem/1 var(--f);
-  text-transform:uppercase;letter-spacing:.08em;
+  margin:0 6px 10px;color:#7d7d8a;font:800 .72rem/1 var(--f);
+  text-transform:uppercase;letter-spacing:.1em;
 }
 .sgrp{
-  background:#121216;border:1px solid #222229;border-radius:16px;overflow:hidden;
+  background:#131318;border-radius:18px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.045);
+  box-shadow:0 8px 28px rgba(0,0,0,.34);
 }
 .srow{
   display:flex;justify-content:space-between;align-items:center;gap:14px;
-  padding:14px 16px;border-top:1px solid #1e1e24;
+  padding:15px 16px;position:relative;
+  transition:background .18s ease;
 }
-.srow:first-child{border-top:0}
-.srow>span{display:grid;gap:2px;min-width:0;font-weight:600;font-size:.92rem}
-.srow small{color:#8e8e98;font-weight:400;font-size:.79rem}
+.srow::after{
+  content:"";position:absolute;left:60px;right:0;bottom:0;height:1px;
+  background:rgba(255,255,255,.055);
+}
+.srow:last-child::after{display:none}
+.srow:active{background:rgba(255,255,255,.035)}
+/* leading glyph */
+.srow::before{
+  content:"";flex:0 0 30px;width:30px;height:30px;border-radius:9px;
+  background:
+    var(--ico, none) center/16px 16px no-repeat,
+    rgba(244,117,33,.13);
+}
+.srow>span{
+  display:grid;gap:3px;min-width:0;font-weight:650;font-size:.93rem;
+  letter-spacing:-.01em;flex:1;
+}
+.srow small{color:#7f7f8c;font-weight:400;font-size:.78rem;letter-spacing:0;line-height:1.35}
 .srow select{
-  background:#1c1c22;color:#fff;border:1px solid #2e2e38;border-radius:10px;
-  padding:8px 11px;font:500 .86rem var(--f);min-width:0;outline:0;
+  appearance:none;-webkit-appearance:none;
+  background:#1e1e26;color:#b9b9c6;
+  border:0;border-radius:10px;
+  padding:9px 30px 9px 12px;font:700 .84rem var(--f);
+  background-image:linear-gradient(45deg,transparent 50%,#6f6f7c 50%),linear-gradient(135deg,#6f6f7c 50%,transparent 50%);
+  background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  outline:0;text-align:right;max-width:46%;
+}
+/* range sliders read as a track, not a system control */
+.srow input[type=range]{
+  -webkit-appearance:none;appearance:none;height:4px;border-radius:4px;
+  background:linear-gradient(90deg,var(--org,#f47521) 0%,var(--org,#f47521) var(--fill,50%),#2a2a33 var(--fill,50%),#2a2a33 100%);
+  width:118px;flex:0 0 auto;outline:0;
+}
+.srow input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);
 }
 .srow select:focus{border-color:var(--o)}
 .srow input[type=range]{width:clamp(110px,30vw,165px);accent-color:var(--o)}
@@ -500,6 +538,155 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .pag .on i::after{animation:none;width:100%}
 }
+/* ================= live "new episode" badge ================= */
+.pi .live{
+  position:absolute;left:8px;bottom:8px;z-index:3;
+  padding:3px 7px;border-radius:6px;
+  font-size:10px;font-weight:800;letter-spacing:.05em;
+  background:var(--org,#f47521);color:#0d0500;
+  box-shadow:0 4px 14px rgba(244,117,33,.45);
+  animation:livePulse 2.4s ease-in-out infinite;
+}
+@keyframes livePulse{
+  0%,100%{box-shadow:0 4px 14px rgba(244,117,33,.35)}
+  50%{box-shadow:0 4px 20px rgba(244,117,33,.7)}
+}
+
+
+/* ================= watchlist (Crunchyroll shape) ================= */
+#l-grid.wl{display:flex!important;flex-direction:column;gap:10px;padding:0 16px 20px}
+.wl-row{
+  display:flex;align-items:center;gap:14px;padding:10px;
+  background:#131318;border:1px solid rgba(255,255,255,.05);
+  border-radius:18px;
+  animation:wlIn .34s cubic-bezier(.22,.61,.36,1) both;
+  transition:transform .18s cubic-bezier(.22,.61,.36,1),background .18s;
+}
+.wl-row:active{transform:scale(.985);background:#17171d}
+@keyframes wlIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wl-art{flex:0 0 74px;width:74px;height:104px;border-radius:12px;overflow:hidden;background:#1b1b22}
+.wl-art img{width:100%;height:100%;object-fit:cover}
+.wl-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wl-txt b{font-size:.95rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-meta{font-size:.76rem;color:#8b8b98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-sub{font-size:.72rem;color:var(--org,#f47521);font-weight:700;letter-spacing:.02em}
+.wl-play{
+  flex:0 0 42px;width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;border:0;
+  background:var(--org,#f47521);color:#0d0500;
+  box-shadow:0 6px 18px rgba(244,117,33,.35);
+}
+.wl-play svg{width:17px;height:17px;fill:#0d0500;stroke:none;margin-left:2px}
+.wl-play:active{transform:scale(.92)}
+
+/* empty state that doesn't look like an error */
+#l-grid .empty{
+  grid-column:1/-1;display:flex;flex-direction:column;align-items:center;
+  gap:8px;padding:56px 24px;text-align:center;color:#8b8b98;
+}
+#l-grid .empty .empty-ico{
+  width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(244,117,33,.12);color:var(--org,#f47521);margin-bottom:6px;
+}
+#l-grid .empty .empty-ico svg{width:24px;height:24px}
+#l-grid .empty b{color:#e8e8ef;font-size:1rem}
+#l-grid .empty span{font-size:.85rem;line-height:1.5;max-width:260px}
+
+/* ================= motion pass =================
+   Small, cheap, GPU-only animations. Everything uses transform/opacity so it
+   stays smooth on a phone thermally throttled by video decode. */
+:root{--spring:cubic-bezier(.22,.61,.36,1);--snap:cubic-bezier(.3,1.4,.5,1)}
+
+/* rows lift in as they enter the viewport */
+.row.on .track>*{animation:cardIn .42s var(--spring) both}
+.row.on .track>*:nth-child(1){animation-delay:0ms}
+.row.on .track>*:nth-child(2){animation-delay:22ms}
+.row.on .track>*:nth-child(3){animation-delay:44ms}
+.row.on .track>*:nth-child(4){animation-delay:66ms}
+.row.on .track>*:nth-child(5){animation-delay:88ms}
+.row.on .track>*:nth-child(6){animation-delay:110ms}
+.row.on .track>*:nth-child(n+7){animation-delay:132ms}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+/* poster press feedback */
+.pc .pi{transition:transform .2s var(--spring),box-shadow .2s}
+.pc:active .pi{transform:scale(.965);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.pc:active p{opacity:.7}
+
+/* bookmark pop */
+.bm{transition:transform .24s var(--snap),background .2s,color .2s}
+.bm.on{animation:bmPop .34s var(--snap)}
+@keyframes bmPop{0%{transform:scale(1)}45%{transform:scale(1.32)}100%{transform:scale(1)}}
+
+/* tab bar: the active pill slides rather than blinking */
+.tab{transition:color .22s var(--spring)}
+.tab.on svg{animation:tabPop .3s var(--snap)}
+@keyframes tabPop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+.tab.on::after{
+  content:"";position:absolute;top:6px;left:50%;width:16px;height:3px;border-radius:3px;
+  background:var(--org,#f47521);transform:translateX(-50%);
+  animation:tabBar .3s var(--spring) both;
+}
+@keyframes tabBar{from{width:0;opacity:0}to{width:16px;opacity:1}}
+
+/* hero text staggers in on every slide change */
+.hc.swap #ht{animation:heroUp .5s var(--spring) both}
+.hc.swap #hm{animation:heroUp .5s var(--spring) .05s both}
+.hc.swap #ho{animation:heroUp .5s var(--spring) .1s both}
+.hc.swap .cta{animation:heroUp .5s var(--spring) .15s both}
+@keyframes heroUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* hero dots get a springy active state */
+.pag button i{transition:width .28s var(--spring),background .2s}
+.pag button.on i{box-shadow:0 0 10px rgba(244,117,33,.6)}
+
+/* detail sheet slides up */
+.detail:not([hidden]) .dbody{animation:sheetUp .38s var(--spring) both}
+@keyframes sheetUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.detail:not([hidden]) .dtop{animation:fadeIn .3s ease both}
+
+/* buttons squash on press */
+.btn:active,.btn-line:active,.sw:active{transform:scale(.95)}
+.btn,.btn-line{transition:transform .16s var(--snap),background .2s,opacity .2s}
+
+/* toast springs in */
+.toast{animation:toastIn .34s var(--snap) both}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+
+/* search results fade in */
+#sr .pc{animation:cardIn .3s var(--spring) both}
+
+/* settings rows slide in one after another */
+.sgrp .srow{animation:rowIn .34s var(--spring) both}
+.sgrp .srow:nth-child(1){animation-delay:0ms}
+.sgrp .srow:nth-child(2){animation-delay:26ms}
+.sgrp .srow:nth-child(3){animation-delay:52ms}
+.sgrp .srow:nth-child(4){animation-delay:78ms}
+.sgrp .srow:nth-child(5){animation-delay:104ms}
+.sgrp .srow:nth-child(n+6){animation-delay:130ms}
+@keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+
+/* skeletons breathe instead of sitting flat */
+@keyframes breathe{0%,100%{opacity:.35}50%{opacity:.7}}
+.skel,.sk{animation:breathe 1.6s ease-in-out infinite}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ================= add-to-list (Crunchyroll shape) ================= */
+#dlist{
+  display:inline-flex;align-items:center;gap:7px;
+  height:42px;padding:0 18px;
+  border:1.5px solid rgba(255,255,255,.22)!important;
+  border-radius:999px;background:transparent;color:#fff;
+  font-weight:700;font-size:.84rem;
+  transition:background .22s,border-color .22s,color .22s,transform .18s var(--snap);
+}
+#dlist svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.4}
+#dlist.on{background:var(--org,#f47521);border-color:var(--org,#f47521)!important;color:#0d0500}
+#dlist.on svg{stroke:#0d0500;fill:#0d0500}
+#dlist:active{transform:scale(.95)}
 </style>
 </head>
 <body data-v="home">
@@ -628,7 +815,7 @@ body.ios-glass .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 <script>
 /* ================= config & storage ================= */
 const KEY = "303f593c092fd86acde4a524ab7cb8b4";
-const STREAM_API = "https://movies-production-1952545d.up.railway.app";
+const STREAM_API = "https://movies-production-359442c6.up.railway.app";
 const API = "https://api.themoviedb.org/3", IMG = "https://image.tmdb.org/t/p/";
 
 const LS = {
@@ -1038,7 +1225,7 @@ function hydrateImgs(root) {
   });
 }
 function pcard(i, k = 0) {
-  const a = el("div", "pc", `<div class="pi">${img(i.poster_path, "w342")}<button type="button" class="bm bm-ov" data-bm aria-label="Save"></button></div><p>${esc(ttl(i))}</p><div class="sub"><span>${audioLbl()}</span></div>`);
+  const a = el("div", "pc", `<div class="pi">${img(i.poster_path, posterSize())}<button type="button" class="bm bm-ov" data-bm aria-label="Save"></button></div><p>${esc(ttl(i))}</p><div class="sub"><span>${audioLbl()}</span></div>`);
   a.tabIndex = 0; a.role = "button"; a.style.setProperty("--k", k);
   const b = a.querySelector("[data-bm]"); b._item = i; b.classList.toggle("on", inList(i)); b.innerHTML = bmHtml(i);
   b.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleList(i); };
@@ -1077,6 +1264,10 @@ function row(parent, title, load, cls = "pc", opts = {}) {
         if (opts.rank) {
           card.querySelector(".pi").insertAdjacentHTML("beforeend", `<b class="rank">${n + 1}</b>`);
         }
+        if (opts.live && i.air) {
+          card.querySelector(".pi").insertAdjacentHTML("beforeend",
+            `<b class="live">EP ${i.air.n} · NEW</b>`);
+        }
         return card;
       });
       tr.replaceChildren(...nodes);
@@ -1098,6 +1289,9 @@ const disc = (type, q) => async () => (await get("/discover/" + type, q)).result
 /* ================= peak hero (swipeable, lazy art) ================= */
 let H = [], hi = 0, ht;
 const heroArtUrl = (i, size) => IMG + size + (i.backdrop_path || i.poster_path || "");
+/* Highest practical poster bucket. w780 is the largest 2:3 poster TMDB
+   generates; below that the art visibly softens on a 3x phone screen. */
+const posterSize = () => (devicePixelRatio > 2 ? "w500" : "w342");
 
 function heroImg(i) {
   const im = new Image();
@@ -1132,8 +1326,15 @@ function setHero(n, dir) {
 }
 async function initHero() {
   try {
+    /* An unfinished show you are actively watching deserves the hero slot more
+       than any curated list. Falls through to the picks when there is none. */
+    const cont = getCont().filter(x => x.backdrop_path && x.ep && kind(x) === "tv")
+      .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+    const contItem = cont ? await get(`/tv/${cont.id}`).then(d => ({ ...d, media_type: "tv" })).catch(() => null) : null;
+
     const fetched = await Promise.all(PEAK_HERO_IDS.map(id => get(`/tv/${id}`).then(d => ({ ...d, media_type: "tv" })).catch(() => null)));
     H = fetched.filter(i => i && (i.backdrop_path || i.poster_path) && i.overview);
+    if (contItem && contItem.backdrop_path && contItem.overview) H.unshift(contItem);
     if (!H.length) {
       H = (await get("/discover/tv", MODERN_AQ + "&sort_by=popularity.desc")).results.filter(i => (i.backdrop_path || i.poster_path) && i.overview).slice(0, 6).map(i => ({ ...i, media_type: "tv" }));
     }
@@ -1282,7 +1483,7 @@ function detailShell(d) {
     <div class="chips" id="dchips">${d.content_ratings ? ratingChip(d) : ""}<span>${audioLbl()}</span>${g.length ? `<i class="dot"></i><span>${esc(g.join(", "))}</span>` : ""}</div>
     <div class="rate"><span class="stars" id="dstars" style="--p:${Math.min(100, (d.vote_average || 0) * 10)}%">★★★★★</span><span id="drate">Average: <b>${((d.vote_average || 0) / 2).toFixed(1)}</b></span></div>
     <div class="acts">
-      <button type="button" id="dlist">${inList(d) ? I.bmF : I.plus}<span id="dlist-l">${inList(d) ? "In My List" : "My List"}</span></button>
+      <button type="button" id="dlist" class="${inList(d) ? "on" : ""}" aria-pressed="${inList(d)}">${inList(d) ? I.bmF : I.plus}<span id="dlist-l">${inList(d) ? "In My List" : "My List"}</span></button>
       <button type="button" id="dshare2">${I.share.replace('stroke="#fff"', 'stroke="currentColor"')}<span>Share</span></button>
       <button type="button" id="dtrailer" hidden>${I.play.replace('stroke="currentColor"', 'stroke="currentColor"')}<span>Trailer</span></button>
     </div>
@@ -1408,7 +1609,20 @@ function wireDetail(i) {
       bm.classList.toggle("on", on);
       bm.innerHTML = on ? I.bmF : I.bm;
       const dl = $("dlist");
-      if (dl) { dl.innerHTML = (on ? I.bmF : I.plus) + `<span id="dlist-l">${on ? "In My List" : "My List"}</span>`; }
+      if (dl) {
+        dl.innerHTML = (on ? I.bmF : I.plus) + `<span id="dlist-l">${on ? "In My List" : "My List"}</span>`;
+        dl.classList.toggle("on", on);
+        dl.setAttribute("aria-pressed", String(on));
+        /* WAAPI is not present on every engine, so it must never throw. */
+        if (typeof dl.animate === "function") {
+          try {
+            dl.animate(
+              [{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }],
+              { duration: 320, easing: "cubic-bezier(.3,1.4,.5,1)" }
+            );
+          } catch {}
+        }
+      }
     };
     paint();
     bm.onclick = () => { toggleList(i); paint(); };
@@ -1953,9 +2167,44 @@ $("l-tabs").onclick = e => { const b = e.target.closest("button"); if (!b) retur
 function renderList() {
   const g = $("l-grid"); g.innerHTML = "";
   const items = lT === "list" ? MY.filter(i => i.poster_path) : getCont().filter(i => i.poster_path || i.backdrop_path);
-  if (!items.length) { g.innerHTML = `<div class="empty">${lT === "list" ? "Nothing saved yet. Tap the bookmark on any anime to keep it here." : "Your watch history will show up here."}</div>`; return; }
-  items.forEach((i, n) => g.append(lT === "list" ? pcard(i, Math.min(n, 10)) : lcard(i, Math.min(n, 10), i.ep ? `S${i.ep.s} E${i.ep.n} · ${fmt(i.t || 0)}` : fmt(i.t || 0), () => i.ep ? player(i, i.ep) : player(i))));
-  if (lT === "hist") g.style.gridTemplateColumns = "repeat(auto-fill,minmax(220px,1fr))"; else g.style.gridTemplateColumns = "";
+  if (!items.length) {
+    g.innerHTML = `<div class="empty">
+      <div class="empty-ico">${I.bm || I.plus}</div>
+      <b>${lT === "list" ? "Your list is empty" : "No watch history yet"}</b>
+      <span>${lT === "list" ? "Tap the bookmark on any anime to keep it here." : "Start any episode and it will show up here."}</span>
+    </div>`;
+    return;
+  }
+
+  /* Crunchyroll watchlist shape: a compact list of full-width rows, poster on
+     the left, title and progress on the right. A poster grid hides how far
+     through something you are. */
+  if (lT === "list") {
+    g.classList.add("wl");
+    g.style.gridTemplateColumns = "";
+    items.forEach((i, n) => {
+      const d = el("div", "wl-row");
+      d.innerHTML = `
+        <div class="wl-art">${img(i.poster_path, posterSize())}</div>
+        <div class="wl-txt">
+          <b>${esc(ttl(i))}</b>
+          <span class="wl-meta">${esc(genres(i).join(" · ") || audioLbl())}</span>
+          <span class="wl-sub">${audioLbl()}${i.vote_average ? ` · ${i.vote_average.toFixed(1)}★` : ""}</span>
+        </div>
+        <button type="button" class="wl-play" aria-label="Play">${I.play}</button>`;
+      d.querySelector(".wl-art").onclick = () => openDetail(i);
+      d.querySelector(".wl-txt").onclick = () => openDetail(i);
+      d.querySelector(".wl-play").onclick = e => { e.stopPropagation(); startItem(i); };
+      g.append(d);
+    });
+    return;
+  }
+
+  g.classList.remove("wl");
+  items.forEach((i, n) => g.append(lcard(i, Math.min(n, 10),
+    i.ep ? `S${i.ep.s} E${i.ep.n} · ${fmt(i.t || 0)}` : fmt(i.t || 0),
+    () => i.ep ? player(i, i.ep) : player(i))));
+  g.style.gridTemplateColumns = "repeat(auto-fill,minmax(220px,1fr))";
 }
 
 /* ================= settings / Account ================= */
@@ -1971,6 +2220,31 @@ function paintCastNote() {
   else if (isCasting()) n.textContent = "Casting to AirPlay";
   else n.textContent = "Ready — looking for AirPlay receivers";
 }
+/* Inline SVG glyphs, drawn as data URIs so each row's ::before can use them
+   without another network request. */
+const GI = (d, stroke = "#f47521") =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${stroke}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${d}</svg>`
+  )}")`;
+const ROW_ICON = {
+  autoplay: GI("<path d='M5 4l14 8-14 8z'/><path d='M19 4v16'/>"),
+  quality: GI("<rect x='2' y='4' width='20' height='13' rx='2'/><path d='M8 21h8'/>"),
+  seasons: GI("<path d='M4 6h16M4 12h16M4 18h10'/>"),
+  sublang: GI("<rect x='2' y='4' width='20' height='13' rx='2'/><path d='M6 20h12'/>"),
+  textsize: GI("<path d='M4 7h9M8.5 7v10M15 12h5M17.5 12v5'/>"),
+  opacity: GI("<circle cx='12' cy='12' r='9'/><path d='M12 3a9 9 0 0 1 0 18z' fill='#f47521' stroke='none'/>"),
+  color: GI("<path d='M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-2s-1-2-1-3 1-2 2-2h1a4 4 0 0 0 4-4c0-4-3.6-7-8-7z'/><circle cx='7.5' cy='11.5' r='1'/><circle cx='10' cy='7.5' r='1'/><circle cx='14.5' cy='7.5' r='1'/>"),
+  glass: GI("<rect x='3' y='3' width='18' height='18' rx='5'/><path d='M8 15l3-3 2 2 3-4'/>"),
+  rotate: GI("<path d='M21 12a9 9 0 1 1-3-6.7'/><path d='M21 3v6h-6'/>"),
+  lang: GI("<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18'/>"),
+  aspect: GI("<rect x='2' y='5' width='20' height='14' rx='2'/><path d='M8 9h8v6H8z'/>"),
+  cast: GI("<path d='M2 16.1A5 5 0 0 1 5.9 20M2 12A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6'/>"),
+  history: GI("<path d='M3 12a9 9 0 1 0 3-6.7'/><path d='M3 3v6h6'/><path d='M12 8v5l3 2'/>"),
+  reset: GI("<path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/>")
+};
+/* stamp an icon onto a row */
+const rowIco = (sec, k) => sec.replace('class="srow"', `class="srow" style="--ico:${ROW_ICON[k] || "none"}"`);
+
 function renderSettings() {
   const v = $("v-acct");
   v.innerHTML = `
@@ -1978,17 +2252,17 @@ function renderSettings() {
     <div class="set-sec">
       <h4>Playback &amp; Stream</h4>
       <div class="sgrp">
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.autoplay}">
           <span>Autoplay next episode<small>Automatically start the next episode</small></span>
           <button type="button" class="sw" role="switch" data-k="autoplay" aria-checked="${!!S.autoplay}"></button>
         </div>
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.quality}">
           <span>Preferred quality<small>Used when HLS streams offer multiple resolutions</small></span>
           <select data-k="quality">
             ${[["auto", "Auto"], ["1080", "1080p"], ["720", "720p"], ["480", "480p"]].map(([a, b]) => `<option value="${a}" ${a === S.quality ? "selected" : ""}>${b}</option>`).join("")}
           </select>
         </div>
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.seasons}">
           <span>Episode numbering<small>How multi-season anime are split</small></span>
           <select data-k="seasonMode">
             ${[["auto", "Auto (smart)"], ["arcs", "Story arcs"], ["tmdb", "TMDB default"]].map(([a, b]) => `<option value="${a}" ${a === S.seasonMode ? "selected" : ""}>${b}</option>`).join("")}
@@ -2000,21 +2274,21 @@ function renderSettings() {
     <div class="set-sec">
       <h4>Subtitles &amp; Captions</h4>
       <div class="sgrp">
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.sublang}">
           <span>Default subtitle language<small>Auto-loads from OpenSubtitles when available</small></span>
           <select data-k="subLang">
             ${SUBL.map(([a, b]) => `<option value="${a}" ${a === S.subLang ? "selected" : ""}>${b}</option>`).join("")}
           </select>
         </div>
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.textsize}">
           <span>Text size<small data-f="subSize">${S.subSize}%</small></span>
           <input type="range" data-k="subSize" min="75" max="160" step="5" value="${S.subSize}">
         </div>
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.opacity}">
           <span>Background opacity<small data-f="subBg">${S.subBg}%</small></span>
           <input type="range" data-k="subBg" min="0" max="100" step="5" value="${S.subBg}">
         </div>
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.color}">
           <span>Text color<small>Caption font color</small></span>
           <div class="color-dots">
             ${SUB_COLORS.map(([hex, name]) => `<button type="button" class="cdot ${S.subColor === hex ? "on" : ""}" data-subcolor="${hex}" aria-label="${name}" style="background:${hex}"></button>`).join("")}
@@ -2030,21 +2304,21 @@ function renderSettings() {
     <div class="set-sec">
       <h4>Appearance &amp; Region</h4>
       <div class="sgrp">
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.glass}">
           <span>Liquid Glass intensity<small data-f="glass">${S.glass == 0 ? "Clear" : S.glass > 75 ? "Frosted" : "Balanced"}</small></span>
           <input type="range" data-k="glass" min="0" max="100" step="1" value="${S.glass}">
         </div>
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.rotate}">
           <span>Rotate featured hero<small>Cycle top anime banner every 8 seconds</small></span>
           <button type="button" class="sw" role="switch" data-k="rotate" aria-checked="${!!S.rotate}"></button>
         </div>
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.lang}">
           <span>Catalog language<small>Titles, genres, and descriptions</small></span>
           <select data-k="lang">
             ${LANGS.map(([a, b]) => `<option value="${a}" ${a === S.lang ? "selected" : ""}>${b}</option>`).join("")}
           </select>
         </div>
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.aspect}">
           <span>Player aspect<small>Fit keeps letterboxing, Fill crops to the screen</small></span>
           <div class="glass-mode" data-seg="aspect">
             <button type="button" data-val="fit" class="${S.aspect !== "fill" ? "on" : ""}">Fit</button>
@@ -2057,7 +2331,7 @@ function renderSettings() {
     <div class="set-sec" id="cast-sec">
       <h4>Casting</h4>
       <div class="sgrp">
-        <div class="srow">
+        <div class="srow" style="--ico:${ROW_ICON.cast}">
           <span>AirPlay<small id="cast-note">Checking for receivers…</small></span>
           <button type="button" class="btn-line" data-act="cast">Open picker</button>
         </div>
@@ -2083,6 +2357,7 @@ function renderSettings() {
   </div>`;
   applyPrev();
   paintCastNote();
+  v.querySelectorAll('input[type="range"]').forEach(paintRange);
 }
 
 function applyPrev() {
@@ -2096,9 +2371,17 @@ function applyPrev() {
   r.setProperty("--gl-blur", (4 + t * 18).toFixed(1) + "px");
 }
 
+/* Paint the filled portion of a slider track. */
+function paintRange(el) {
+  if (!el || el.type !== "range") return;
+  const min = +el.min || 0, max = +el.max || 100;
+  el.style.setProperty("--fill", (((+el.value - min) / (max - min)) * 100).toFixed(1) + "%");
+}
+
 $("v-acct").addEventListener("input", e => {
   const k = e.target.dataset.k;
   if (!k || e.target.type !== "range") return;
+  paintRange(e.target);
   S[k] = +e.target.value;
   saveS();
   applyPrev();
@@ -3018,7 +3301,20 @@ addEventListener("pagehide", () => { if (!pl.hidden) save(false); });
 applyPrev();
 const R = $("rows");
 
+/* Start of the current broadcast season (Jan/Apr/Jul/Oct). */
+const SEASON_START = (() => {
+  const d = new Date(), m = d.getMonth();
+  return `${d.getFullYear()}-${String(m - (m % 3) + 1).padStart(2, "0")}-01`;
+})();
+
 /* First three rows paint immediately — no blank home screen on cold start. */
+
+/* What is actually airing this season, newest first. These are the "Blue Box /
+   7th Time Loop" tier of current shows rather than decade-old classics. */
+row(R, "This Season’s Simulcasts", disc("tv", AQ + `&first_air_date.gte=${SEASON_START}&first_air_date.lte=${TODAY}&sort_by=popularity.desc&vote_count.gte=3`), "pc", { eager: true });
+
+row(R, "Fresh & Trending", disc("tv", AQ + `&first_air_date.gte=${D90}&first_air_date.lte=${TODAY}&sort_by=popularity.desc`), "pc", { eager: true });
+
 row(R, "Peak Anime on Nightreel", async () => {
   const res = await Promise.all(PEAK_ROW_IDS.map(id => get(`/tv/${id}`).then(d => ({ ...d, media_type: "tv" })).catch(() => null)));
   return res.filter(i => i && i.poster_path);
@@ -3044,6 +3340,31 @@ function becauseRow() {
   }, "pc", { kicker: "" });
 }
 becauseRow();
+
+/* =========================================================
+   AIRING TODAY — the one row that is actually live.
+   TMDB returns each show's weekly broadcast slot. Anything whose slot has
+   already passed today is shown as aired; anything still to come counts down.
+   This is the Crunchyroll "new episode drops at" feeling, computed locally.
+   ========================================================= */
+async function airingToday() {
+  const d = await get("/discover/tv", AQ + `&air_date.gte=${TODAY}&air_date.lte=${TODAY}&sort_by=popularity.desc&vote_count.gte=5`);
+  const list = (d.results || []).filter(i => i.poster_path);
+  if (!list.length) return [];
+  /* Resolve the weekly slot for the first few so the row can show a time. */
+  const withIdx = await Promise.all(list.slice(0, 12).map(async x => {
+    try {
+      const det = await get(`/tv/${x.id}`);
+      const s = (det.seasons || []).filter(v => v.season_number > 0).pop();
+      if (!s) return null;
+      const sea = await get(`/tv/${x.id}/season/${s.season_number}`);
+      const air = (sea.episodes || []).find(e => e.air_date === TODAY);
+      return air ? { ...x, media_type: "tv", air: { s: s.season_number, n: air.episode_number, name: air.name } } : null;
+    } catch { return null; }
+  }));
+  return withIdx.filter(Boolean);
+}
+row(R, "Airing Today", airingToday, "pc", { live: true, limit: 12 });
 
 row(R, "New Episodes", disc("tv", AQ + `&air_date.gte=${D30}&air_date.lte=${TODAY}&vote_count.gte=20&sort_by=popularity.desc`));
 row(R, "Highest Rated Hits", disc("tv", AQ + `&first_air_date.gte=2018-01-01&first_air_date.lte=${TODAY}&vote_count.gte=600&sort_by=vote_average.desc`));

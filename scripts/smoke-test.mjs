@@ -162,6 +162,22 @@ check("account renders", () => window.document.querySelectorAll("#v-acct .srow")
 // The glass-style toggle was folded into the Appearance section; the Casting
 // section replaced it and must always be present.
 check("casting settings present", () => !!window.document.querySelector("#cast-sec"));
+
+// --- this batch ---
+check("stream endpoint updated", () => html.includes("movies-production-359442c6"));
+check("old endpoint fully removed", () => !html.includes("1952545d"));
+check("posters scale with pixel density", () => html.includes("posterSize"));
+check("airing-today row exists", () => html.includes("Airing Today"));
+check("seasonal simulcast row leads the home page", () => html.includes("Simulcasts"));
+check("live badge for new episodes", () => html.includes("livePulse"));
+check("settings rows carry icons", () => html.includes("ROW_ICON"));
+check("watchlist uses row layout", () => html.includes("wl-row"));
+check("detail list button is a pill", () => html.includes("#dlist{"));
+check("motion pass is present", () => html.includes("--spring") && html.includes("cardIn"));
+check("reduce-motion is still honoured", () => html.includes("prefers-reduced-motion"));
+check("no dangling keyframes", () => !html.includes("dotPulse"));
+check("range fill helper present", () => html.includes("function paintRange"));
+
 check("cast button in the header", () => !!window.document.getElementById("cast-h"));
 check("player has a cast button, no fullscreen", () => !!window.document.getElementById("pcast") && !window.document.getElementById("pfs"));
 check("episode numbering select", () => !!window.document.querySelector('select[data-k="seasonMode"]'));
