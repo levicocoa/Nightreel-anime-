@@ -196,6 +196,94 @@ check("no cast button in the header", () => !window.document.getElementById("cas
 check("player has neither cast nor fullscreen", () => !window.document.getElementById("pcast") && !window.document.getElementById("pfs"));
 check("episode numbering lives in the player menu", () => html.includes("data-season-mode"));
 
+/* ---------- liquid glass pass ---------- */
+
+check("glass tokens are all defined", () => {
+  const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1];
+  const used = new Set([...css.matchAll(/var\((--gl-[a-z-]+)/g)].map(m => m[1]));
+  const def = new Set([...css.matchAll(/^\s*(--gl-[a-z-]+)\s*:/gm)].map(m => m[1]));
+  const missing = [...used].filter(v => !def.has(v));
+  if (missing.length) throw new Error("undefined: " + missing.join(", "));
+  return true;
+});
+
+check("glass uses restrained saturation, not saturate(2)", () => {
+  // oversaturation over a dark UI is what made the old glass look like plastic
+  return !/saturate\(2\)/.test(html) && /--gl-sat:/.test(html);
+});
+
+check("glass has one hairline edge, not stacked glowing highlights", () => {
+  // the old surface carried inset highlights at .55/.28 alpha
+  return !/inset 1px 1px 1px -1px rgba\(255,255,255,\.55\)/.test(html) && /--gl-edge:/.test(html);
+});
+
+check("glass surfaces have a grain layer", () => html.includes("--gl-grain") && html.includes("feTurbulence"));
+
+check("tab dock gets its own, heavier blur budget", () => {
+  const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1];
+  const dock = css.slice(css.indexOf("\n#tabs{\n"), css.indexOf("\n#tabs{\n") + 600);
+  return /--gl-blur:\s*2[0-9]px/.test(dock);
+});
+
+check("appearance section exists with tint options", () => {
+  return html.includes("Glass surface") && html.includes('data-seg="glassTint"') && html.includes("Frosted");
+});
+
+check("appearance section has a live glass preview", () => {
+  return html.includes("glass-demo") && html.includes("gd-pill");
+});
+
+check("tint preset actually changes a CSS variable", () => {
+  const r = window.document.documentElement.style;
+  const before = r.getPropertyValue("--gl-tint");
+  const active = window.document.querySelector('#v-acct [data-seg="glassTint"] button.on');
+  const btn = [...window.document.querySelectorAll('#v-acct [data-seg="glassTint"] button')]
+    .find(b => b !== active);
+  if (!btn) throw new Error("no alternative tint button rendered");
+  btn.click();
+  const after = r.getPropertyValue("--gl-tint");
+  if (before === after) throw new Error(`--gl-tint did not change (${before})`);
+  return true;
+});
+
+check("blur slider writes --gl-blur", () => {
+  const input = window.document.querySelector('#v-acct input[data-k="glass"]');
+  if (!input) throw new Error("no blur slider");
+  const r = window.document.documentElement.style;
+  const before = r.getPropertyValue("--gl-blur");
+  input.value = "85";
+  input.dispatchEvent(new window.Event("input", { bubbles: true }));
+  const after = r.getPropertyValue("--gl-blur");
+  if (before === after) throw new Error("--gl-blur unchanged");
+  const px = parseFloat(after);
+  if (!(px >= 2 && px <= 28)) throw new Error("blur out of range: " + after);
+  return true;
+});
+
+check("reduce-motion switch sets body.calm", () => {
+  const sw = window.document.querySelector('#v-acct .sw[data-k="calm"]');
+  if (!sw) throw new Error("no calm switch");
+  const had = window.document.body.classList.contains("calm");
+  sw.click();
+  const now = window.document.body.classList.contains("calm");
+  if (had === now) throw new Error("body.calm did not toggle");
+  return true;
+});
+
+check("scrollbar visible on the two long surfaces only", () => {
+  const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1];
+  return /\.detail::-webkit-scrollbar,\.set::-webkit-scrollbar\{width:4px\}/.test(css)
+    && /\.track::-webkit-scrollbar\{display:none\}/.test(css);
+});
+
+check("motion budget tokens exist", () => {
+  return /--t1:120ms/.test(html) && /--t2:220ms/.test(html) && /--t3:340ms/.test(html);
+});
+
+check("calm mode is respected alongside OS reduced motion", () => {
+  return html.includes("body.calm") && html.includes("prefers-reduced-motion:reduce");
+});
+
 // --- report ---
 let failed = 0;
 for (const [ok, name, extra] of results) {

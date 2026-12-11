@@ -17,14 +17,12 @@
 # `scripts/ios-patch.py` (see `DEV_ONLY`), and the build fails outright if
 # any of them survive into the packaged bundle.
 
-# Design prototypes and scratch pages that must never ship inside the app.
-www/test.html
-
 # Nothing below is required by `npm install`, `cap add ios`, `cap sync ios`,
 # `xcodebuild` or `scripts/ios-patch.py`.
 scripts/tv-test.mjs
 scripts/season-groups-test.mjs
 scripts/smoke-test.mjs
+scripts/concept-test.mjs
 README.md
 
 # Build output and local noise.

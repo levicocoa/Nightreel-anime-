@@ -45,12 +45,38 @@
   --f:"DM Sans",system-ui,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
   --spring:cubic-bezier(.2,.9,.3,1.15);
-  --gl-bg:rgba(255,255,255,.035);
-  --gl-hv:rgba(255,255,255,.075);
-  --gl-blur:10px;
+  /* Motion budget: 120ms for state, 220ms for surfaces, 340ms for sheets.
+     One curve for everything — a second curve is a second personality. */
+  --t1:120ms;
+  --t2:220ms;
+  --t3:340ms;
+  --gl-bg:rgba(255,255,255,.028);
+  --gl-hv:rgba(255,255,255,.06);
+  --gl-blur:14px;
+  --gl-sat:1.35;
+  /* Hairlines, not highlights. A glass edge is a 1px specular line at the top
+     and a darker line at the bottom; it is never a glow. */
+  --gl-edge:rgba(255,255,255,.16);
+  --gl-edge-b:rgba(0,0,0,.55);
+  --gl-tint:rgba(12,12,16,.22);
+  /* Film grain: breaks the "flat grey rectangle" read that else gives away a
+     CSS blur on a coloured poster. Static, 1 tile, no animation cost. */
+  --gl-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");
   --sub-size:1.15rem;--sub-bg:.75;--sub-color:#ffffff;--sub-edge:0 2px 4px rgba(0,0,0,.95);
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+/* A scrollbar you can actually see, but only where it means something:
+   the two long scroll surfaces. Horizontal rails stay hidden on purpose -
+   a row of posters with a scrollbar under it looks like a spreadsheet. */
+.detail,.detail *,.set,.set *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.detail::-webkit-scrollbar,.set::-webkit-scrollbar{width:4px}
+.detail::-webkit-scrollbar-track,.set::-webkit-scrollbar-track{background:transparent}
+.detail::-webkit-scrollbar-thumb,.set::-webkit-scrollbar-thumb{
+  background:rgba(255,255,255,.2);border-radius:3px;
+}
+.detail::-webkit-scrollbar-thumb:active,.set::-webkit-scrollbar-thumb:active{
+  background:rgba(244,117,33,.55);
+}
 html{background:#000;color:#fff;font-family:var(--f);overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom;-webkit-text-size-adjust:100%}
 body{min-height:100svh;overflow-x:clip;background:#000;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 body.lock{overflow:hidden}
@@ -82,7 +108,8 @@ body.dealing .hero-c>:nth-child(2){animation-delay:.3s}body.dealing .hero-c>:nth
 @keyframes heroIn{from{opacity:0;transform:translateY(20px)}}.hero-c.swap>*{animation:heroIn .65s var(--ease) backwards}.hero-c.swap>:nth-child(2){animation-delay:.06s}.hero-c.swap>:nth-child(3){animation-delay:.12s}.hero-c.swap>:nth-child(4){animation-delay:.18s}
 body.dealing .track .pc,body.dealing .track .lc{animation:deal .75s var(--spring) backwards;animation-delay:calc(var(--k,0)*55ms + .35s)}
 @keyframes deal{from{opacity:0;transform:translateY(32px) scale(.92)}}
-.track .pc,.track .lc,.pgrid .pc{animation:fade .45s var(--ease) backwards;animation-delay:calc(var(--k,0)*35ms)}
+.track .pc,.track .lc,.pgrid .pc{
+  transition:transform var(--t2) var(--ease),opacity var(--t2) var(--ease);animation:fade .45s var(--ease) backwards;animation-delay:calc(var(--k,0)*35ms)}
 @keyframes fade{from{opacity:0}}
 .view{animation:vin .45s var(--ease)}@keyframes vin{from{opacity:0;transform:translateY(10px)}}
 
@@ -91,19 +118,35 @@ body.dealing .track .pc,body.dealing .track .lc{animation:deal .75s var(--spring
    ========================================================= */
 .glass,#tabs,.gbtn,.sin,.sch button{
   --mx:50%;--my:0%;
-  background:radial-gradient(120px circle at var(--mx) var(--my),rgba(255,255,255,.15),transparent 60%),var(--gl-bg);
-  -webkit-backdrop-filter:blur(var(--gl-blur)) saturate(2) brightness(1.06);
-  backdrop-filter:blur(var(--gl-blur)) saturate(2) brightness(1.06);
+  position:relative;
+  background:
+    radial-gradient(140px circle at var(--mx) var(--my),rgba(255,255,255,.09),transparent 65%),
+    linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),
+    var(--gl-tint),
+    var(--gl-bg);
+  -webkit-backdrop-filter:blur(var(--gl-blur)) saturate(var(--gl-sat));
+  backdrop-filter:blur(var(--gl-blur)) saturate(var(--gl-sat));
   border:1px solid transparent;
+  /* hairline top edge, hairline bottom edge, then a real drop shadow */
   box-shadow:
-    inset 1px 1px 1px -1px rgba(255,255,255,.55),
-    inset -1px -1px 1px -1px rgba(255,255,255,.28),
-    inset 0 0 0 .5px rgba(255,255,255,.12),
-    inset 0 0 16px rgba(255,255,255,.035),
-    0 8px 24px -10px rgba(0,0,0,.65);
+    inset 0 1px 0 -0.5px var(--gl-edge),
+    inset 0 -1px 0 -0.5px var(--gl-edge-b),
+    inset 0 0 0 .5px rgba(255,255,255,.05),
+    0 1px 2px rgba(0,0,0,.4),
+    0 14px 34px -18px rgba(0,0,0,.9);
+}
+/* Grain sits above the fill but under the content, and never intercepts taps. */
+.glass::after,#tabs::after,.gbtn::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:var(--gl-grain) repeat;background-size:120px 120px;
+  opacity:.045;mix-blend-mode:overlay;
 }
 .gbtn:hover,.sch button:hover{
-  background:radial-gradient(120px circle at var(--mx) var(--my),rgba(255,255,255,.22),transparent 60%),var(--gl-hv);
+  background:
+    radial-gradient(140px circle at var(--mx) var(--my),rgba(255,255,255,.15),transparent 65%),
+    linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03)),
+    var(--gl-tint),
+    var(--gl-hv);
 }
 .wob{animation:wob .55s var(--spring)}@keyframes wob{0%{transform:scale(.93,1.06)}35%{transform:scale(1.05,.96)}65%{transform:scale(.99,1.01)}100%{transform:none}}
 
@@ -117,7 +160,14 @@ body.dealing .track .pc,body.dealing .track .lc{animation:deal .75s var(--spring
 .logo{font:800 1.25rem var(--f);letter-spacing:-.04em}.logo em{font-style:normal;font-weight:500;color:var(--o)}
 #ttl{position:absolute;left:50%;transform:translateX(-50%);font:700 1.25rem var(--f);letter-spacing:-.02em;pointer-events:none}
 body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hidden}
-.gbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:transform .35s var(--spring)}.gbtn:active{transform:scale(.9)}
+.gbtn{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  transition:transform var(--t1) var(--ease),box-shadow var(--t2) var(--ease);
+}
+/* Press: shrink fast, release slow. A symmetric transition on a tap feels
+   rubbery because the finger is already gone by the time it finishes. */
+.gbtn:active{transform:scale(.92);transition-duration:70ms}
+@media (hover:hover){.gbtn:hover{box-shadow:inset 0 1px 0 -0.5px var(--gl-edge),0 2px 4px rgba(0,0,0,.45),0 18px 30px -18px rgba(0,0,0,.95)}}
 .hact{display:flex;align-items:center;gap:8px}
 
 /* ---------- hero ---------- */
@@ -177,7 +227,12 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 .sitem{display:flex;gap:12px;align-items:center;cursor:pointer;animation:fade .45s var(--ease) backwards}.sitem .li{flex:0 0 40%}.sitem b{font-weight:600;font-size:.96rem;display:block;margin-bottom:4px}.sitem span{color:var(--mut);font-size:.84rem}
 
 /* ---------- detail ---------- */
-.detail{position:fixed;inset:0;z-index:50;background:#000;overflow-y:auto;overscroll-behavior:contain;animation:up .5s var(--ease)}@keyframes up{from{opacity:0;transform:translateY(32px)}}
+.detail{
+  position:fixed;inset:0;z-index:50;background:#000;overflow-y:auto;overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;scroll-behavior:smooth;
+  animation:up .5s var(--ease)
+}
+@keyframes up{from{opacity:0;transform:translateY(32px)}}
 .d-bar{position:fixed;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0;pointer-events:none}.d-bar .gbtn{pointer-events:auto;width:44px;height:44px}
 .d-art{position:relative;height:min(52svh,440px)}.d-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%;animation:zoom 1.4s var(--ease)}@keyframes zoom{from{transform:scale(1.06);opacity:.6}}
 .d-art::after{content:"";position:absolute;inset:auto 0 0;height:58%;background:linear-gradient(transparent,#000)}
@@ -210,7 +265,20 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
   display:flex;align-items:center;gap:2px;
   padding:4px;border-radius:99px;
   width:max-content;max-width:calc(100vw - 24px);
-  transition:opacity .5s var(--ease),transform .5s var(--ease);
+  /* The dock is the biggest glass surface in the app, so it gets the
+     heaviest blur. One value for every surface is what makes glass look
+     cheap: a 40px button and a 300px dock cannot share a radius. */
+  --gl-blur:26px;
+  transition:opacity .5s var(--ease),transform .5s var(--ease),box-shadow .3s;
+  will-change:transform;
+}
+#tabs.on{
+  box-shadow:
+    inset 0 1px 0 -0.5px var(--gl-edge),
+    inset 0 -1px 0 -0.5px var(--gl-edge-b),
+    inset 0 0 0 .5px rgba(255,255,255,.05),
+    0 2px 4px rgba(0,0,0,.45),
+    0 22px 46px -20px rgba(0,0,0,.95);
 }
 #tabs button{
   position:relative;z-index:1;flex:none;
@@ -219,7 +287,8 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
   color:rgba(255,255,255,.72);font-size:.82rem;font-weight:600;white-space:nowrap;
   transition:color .25s,padding .35s var(--spring),transform .25s var(--spring);
 }
-#tabs button:active{transform:scale(.92)}
+#tabs button:active svg{transform:scale(.88)}
+#tabs button svg{transition:transform var(--t1) var(--ease)}
 #tabs button svg{width:20px;height:20px;flex:none;display:block}
 #tabs button span{display:none;line-height:1}
 #tabs button[aria-pressed=true]{
@@ -237,17 +306,26 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 
 .lens{
   position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:99px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+  /* a pressed-in well, not a glowing pill: the selected tab should read as a
+     recess in the glass, lit from above by one hairline */
   box-shadow:
-    inset 1px 1px 1px -1px rgba(255,255,255,.55),
-    inset -1px -1px 1px -1px rgba(255,255,255,.25),
-    0 4px 14px -6px rgba(0,0,0,.45);
+    inset 0 1px 0 rgba(255,255,255,.14),
+    inset 0 -1px 0 rgba(0,0,0,.35),
+    0 6px 16px -8px rgba(0,0,0,.85);
   transition:transform .45s var(--spring),width .4s var(--spring);
   will-change:transform,width;
 }
 
 /* ---------- settings / Account ---------- */
-.acct-wrap{max-width:600px;margin:0 auto;padding:6px 16px 36px}
+.acct-wrap{max-width:600px;margin:0 auto;padding:6px 16px calc(36px + env(safe-area-inset-bottom,0px))}
+/* Settings is the one page people scroll slowly, so long lists get a fade at
+   the bottom edge instead of a hard cut against the tab bar. */
+.set{position:relative}
+.set::after{
+  content:"";position:fixed;left:0;right:0;bottom:0;height:96px;z-index:5;pointer-events:none;
+  background:linear-gradient(transparent,rgba(0,0,0,.92) 72%);
+}
 /* Crunchyroll-style settings: a quiet page, one card per group, a small
    coloured glyph on every row, and values that read as text rather than as
    form controls. The old border-on-every-row look is what made it feel
@@ -308,6 +386,39 @@ body[data-v=home] #ttl{display:none}body:not([data-v=home]) .logo{visibility:hid
 }
 .srow select:focus{border-color:var(--o)}
 .srow input[type=range]{width:clamp(110px,30vw,165px);accent-color:var(--o)}
+/* a segmented chooser that lives inline in a settings row */
+.srow .seg{margin:0;background:rgba(255,255,255,.055);padding:2px;gap:1px}
+.srow .seg button{padding:6px 11px;font-size:.74rem;border-radius:99px;color:rgba(255,255,255,.6)}
+.srow .seg button.on{background:rgba(255,255,255,.14);color:#fff}
+/* live preview of the glass so the two controls above have a consequence you
+   can see without leaving the screen */
+.glass-demo{
+  position:relative;margin-top:10px;height:96px;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.05);
+  background:
+    radial-gradient(120% 90% at 20% 10%,rgba(244,117,33,.55),transparent 62%),
+    radial-gradient(100% 80% at 80% 90%,rgba(70,110,255,.45),transparent 60%),
+    linear-gradient(135deg,#2b1a10,#101018);
+  display:grid;place-items:center;
+}
+.glass-demo b{
+  position:absolute;left:14px;top:12px;font:800 .66rem var(--f);
+  text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4);
+}
+.gd-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 16px 9px 12px;border-radius:99px;
+  background:var(--gl-bg);
+  -webkit-backdrop-filter:blur(var(--gl-blur)) saturate(var(--gl-sat));
+  backdrop-filter:blur(var(--gl-blur)) saturate(var(--gl-sat));
+  box-shadow:
+    inset 0 1px 0 -0.5px var(--gl-edge),
+    inset 0 -1px 0 -0.5px var(--gl-edge-b),
+    0 10px 24px -12px rgba(0,0,0,.9);
+  border:1px solid transparent;
+}
+.gd-pill i{width:16px;height:16px;border-radius:50%;background:var(--o);flex:none}
+.gd-pill span{font:700 .8rem var(--f);color:#fff}
+
 .sw{
   width:46px;height:26px;border-radius:99px;background:#2c2c35;position:relative;flex:none;
   transition:background .25s;
@@ -770,7 +881,7 @@ body.ios-glass .actfb{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 /* Detail sheet: the backdrop dims while the sheet rises. */
 .detail:not([hidden]){animation:dimIn .3s var(--ease-soft) both}
 @keyframes dimIn{from{opacity:0}to{opacity:1}}
-.detail:not([hidden]) .dbody{animation:sheetUp .42s var(--ease-out) both}
+.detail:not([hidden]) .dbody{animation:sheetUp var(--t3) var(--ease) both}
 @keyframes sheetUp{from{transform:translateY(34px) scale(.985)}to{transform:none}}
 
 /* Episode rows cascade, so a long list feels alive without moving much. */
@@ -803,6 +914,29 @@ body.ios-glass .actfb{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 @media (prefers-reduced-motion:reduce){
   .btn-o::after{display:none}
   .pg i{animation:none}
+}
+
+/* ---------- CALM / REDUCED MOTION ---------- */
+body.calm .hero-art img,
+body.calm .pscene{animation:none!important}
+body.calm .sgrp .srow,
+body.calm .track .pc,
+body.calm .track .lc,
+body.calm .pgrid .pc{animation:none!important}
+body.calm .hero-c>*{animation-duration:1ms!important}
+body.calm *{transition-duration:var(--t1)!important}
+body.calm .detail,
+body.calm .sheet-in,
+body.calm .detail:not([hidden]) .dbody,
+body.calm .detail:not([hidden]){animation-duration:1ms!important}
+
+@media (prefers-reduced-motion:reduce){
+  .hero-art img,.pscene,
+  .sgrp .srow,.track .pc,.track .lc,.pgrid .pc,
+  .hero-c>*{animation:none!important}
+  .sheet-in,.detail,.detail:not([hidden]) .dbody{animation-duration:1ms!important}
+  *{transition-duration:var(--t1)!important;scroll-behavior:auto!important}
+  .track{scroll-snap-type:none}
 }
 </style>
 </head>
@@ -952,6 +1086,8 @@ const S = Object.assign({
   glass: 14,
   rotate: true,
   glassStyle: "regular",   // "regular" | "clear" (native iOS 26+)
+  glassTint: "regular",    // "clear" | "regular" | "frosted"
+  calm: false,             // quieter motion everywhere
   aspect: "fit",           // "fit" | "fill"
   sortEp: "old",           // "old" | "new"
   seasonMode: "auto"       // "auto" | "arcs" | "tmdb"
@@ -2432,6 +2568,30 @@ function renderSettings() {
     </div>
 
     <div class="set-sec">
+      <h4>Appearance</h4>
+      <div class="sgrp">
+        <div class="srow" style="--ico:${ROW_ICON.glass}">
+          <span>Glass surface<small>How much of the artwork reads through the chrome</small></span>
+          <div class="seg" data-seg="glassTint">
+            ${[["clear","Clear"],["regular","Regular"],["frosted","Frosted"]].map(([v,l]) => `<button type="button" data-val="${v}" class="${(S.glassTint||"regular")===v?"on":""}">${l}</button>`).join("")}
+          </div>
+        </div>
+        <div class="srow" style="--ico:${ROW_ICON.glass}">
+          <span>Blur strength<small data-f="glass">${S.glass >= 75 ? "Frosted" : S.glass == 0 ? "Clear" : "Balanced"}</small></span>
+          <input type="range" data-k="glass" min="0" max="100" step="5" value="${Number(S.glass)||0}">
+        </div>
+        <div class="srow" style="--ico:${ROW_ICON.rotate}">
+          <span>Reduce motion<small>Quieter transitions, no parallax, no hero crossfade</small></span>
+          <button type="button" class="sw" role="switch" data-k="calm" aria-checked="${!!S.calm}"></button>
+        </div>
+      </div>
+      <div class="glass-demo" aria-hidden="true">
+        <b>Glass preview</b>
+        <div class="gd-pill"><i></i><span>Library</span></div>
+      </div>
+    </div>
+
+    <div class="set-sec">
       <h4>App</h4>
       <div class="sgrp">
         <div class="srow" style="--ico:${ROW_ICON.rotate}">
@@ -2472,10 +2632,27 @@ function applyPrev() {
   r.setProperty("--sub-size", (1.15 * (Number(S.subSize) || 100) / 100).toFixed(3) + "rem");
   r.setProperty("--sub-bg", ((Number(S.subBg) ?? 75) / 100).toFixed(2));
   r.setProperty("--sub-color", S.subColor || "#ffffff");
+
   const t = (Number(S.glass) || 0) / 100;
-  r.setProperty("--gl-bg", `rgba(255,255,255,${(0.02 + t * 0.16).toFixed(3)})`);
-  r.setProperty("--gl-hv", `rgba(255,255,255,${(0.055 + t * 0.19).toFixed(3)})`);
-  r.setProperty("--gl-blur", (4 + t * 18).toFixed(1) + "px");
+
+  /* Tint presets change *what* the glass adds, the slider changes *how much*
+     blur it has. Keeping them separate is the difference between a real glass
+     system and one slider labelled "glass". */
+  const tint = S.glassTint || "regular";
+  const fill = tint === "clear" ? 0.30 : tint === "frosted" ? 0.10 : 0.22;
+  const edge = tint === "clear" ? 0.24 : tint === "frosted" ? 0.11 : 0.16;
+  const tintCol = tint === "frosted" ? "26,26,32" : "12,12,16";
+
+  r.setProperty("--gl-bg", `rgba(255,255,255,${(0.016 + t * 0.10).toFixed(3)})`);
+  r.setProperty("--gl-hv", `rgba(255,255,255,${(0.04 + t * 0.12).toFixed(3)})`);
+  r.setProperty("--gl-tint", `rgba(${tintCol},${fill.toFixed(2)})`);
+  r.setProperty("--gl-edge", `rgba(255,255,255,${edge.toFixed(2)})`);
+  /* blur is perceptual: 0 must still be *some* blur or the glass turns into a
+     translucent rectangle and the whole effect collapses. */
+  r.setProperty("--gl-blur", (2 + t * 26).toFixed(1) + "px");
+  r.setProperty("--gl-sat", (1.15 + t * 0.45).toFixed(2));
+
+  document.body.classList.toggle("calm", !!S.calm);
 }
 
 /* Paint the filled portion of a slider track. */
@@ -2517,9 +2694,14 @@ $("v-acct").addEventListener("change", e => {
 $("v-acct").addEventListener("click", e => {
   const seg = e.target.closest("[data-seg] button");
   if (seg) {
-    const group = seg.dataset.seg, val = seg.dataset.val;
+    /* data-seg lives on the group, data-val on the button. Reading both off
+       the button silently made every segmented control a no-op. */
+    const group = seg.closest("[data-seg]").dataset.seg, val = seg.dataset.val;
     seg.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === seg));
-    if (group === "glassStyle") {
+    if (group === "glassTint") {
+      S.glassTint = val; saveS(); applyPrev();
+      if (window.NRGlass && NRGlass.ready) NRGlass.setStyle(val === "clear" ? "clear" : "regular");
+    } else if (group === "glassStyle") {
       S.glassStyle = val; saveS();
       if (window.NRGlass && NRGlass.ready) NRGlass.setStyle(val);
     } else if (group === "aspect") {
@@ -2535,6 +2717,7 @@ $("v-acct").addEventListener("click", e => {
     saveS();
     sw.setAttribute("aria-checked", S[k]);
     if (k === "rotate" && H.length) setHero(hi);
+    if (k === "calm") applyPrev();
     return;
   }
   const cd = e.target.closest("[data-subcolor]");
