@@ -1,0 +1,17 @@
+{
+  "name": "nightreel-anime",
+  "version": "1.0.0",
+  "description": "Nightreel Anime iOS app packaged with Capacitor",
+  "private": true,
+  "scripts": {
+    "cap:add:ios": "cap add ios",
+    "cap:sync:ios": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}

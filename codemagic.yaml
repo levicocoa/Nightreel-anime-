@@ -1,0 +1,97 @@
+workflows:
+  ios-unsigned-ipa:
+    name: iOS Unsigned IPA (Capacitor 8.6.3 · Liquid Glass)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: lts
+      xcode: latest          # Xcode 26/27 SDKs — required for the iOS 26 UIGlassEffect API
+      vars:
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          set -euo pipefail
+          node -v
+          npm -v
+          npm install --no-audit --no-fund
+
+      - name: Add iOS platform
+        script: |
+          set -euo pipefail
+          npx cap add ios
+
+      - name: Sync web assets to iOS
+        script: |
+          set -euo pipefail
+          npx cap sync ios
+
+      - name: Patch native project (Liquid Glass plugin, dark UI, icon, plist)
+        script: |
+          set -euo pipefail
+          python3 scripts/ios-patch.py
+          echo "--- verifying patched files ---"
+          test -f ios/App/App/MainViewController.swift
+          test -f ios/App/App/NightreelGlassPlugin.swift
+          grep -q "MainViewController" ios/App/App/SceneDelegate.swift
+          grep -q 'customClass="MainViewController"' ios/App/App/Base.lproj/Main.storyboard
+          grep -q "UIGlassEffect" ios/App/App/NightreelGlassPlugin.swift
+
+      - name: Build unsigned Release iOS app
+        script: |
+          set -euo pipefail
+          echo "--- toolchain ---"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version || true
+          echo "--- build ---"
+          # `pipefail` keeps this step red if xcodebuild fails; `tee` keeps the
+          # full log around as a build artifact for debugging.
+          # Dev-only web files are stripped by ios-patch.py. Assert it here
+          # too: if one ever leaks back into the app bundle, fail the build
+          # instead of shipping a prototype inside the IPA.
+          if [ -e ios/App/App/public/test.html ]; then
+            echo "ERROR: test.html leaked into the app bundle" >&2
+            exit 1
+          fi
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -sdk iphoneos \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            build 2>&1 | tee xcodebuild.log
+
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          rm -rf Payload app.ipa app-ipa.zip
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/App.app
+          zip -qry app.ipa Payload
+          # second, stored-only zip so some sideloaders/unzippers behave
+          zip -q0 app-ipa.zip app.ipa
+          ls -lh app.ipa app-ipa.zip
+
+      - name: Verify the bundle contains no dev-only files
+        script: |-
+          set -euo pipefail
+          leaked=$(find build/Build/Products/Release-iphoneos/App.app \
+            \( -name 'test.html' -o -name '*-test.mjs' \) | head -5)
+          if [ -n "$leaked" ]; then
+            echo "ERROR: dev-only files inside the built app:" >&2
+            echo "$leaked" >&2
+            exit 1
+          fi
+          echo "app bundle clean"
+    artifacts:
+      - "*.ipa"
+      - "app-ipa.zip"
+      - xcodebuild.log
+      - build/Build/Products/Release-iphoneos/App.app.dSYM

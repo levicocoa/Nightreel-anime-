@@ -1,0 +1,39 @@
+# .codemagicignore
+#
+# Files here are never needed to build the IPA. Two separate mechanisms
+# matter, and they are not the same thing:
+#
+#   1. Codemagic builds from a git clone, so anything committed IS present
+#      on the build machine. This file (Codemagic reads `.codemagicignore`
+#      the same way it reads `.gitignore`) keeps the *build clone* free of
+#      scratch files. It does not remove anything from git history.
+#
+#   2. `capacitor.config.json` sets `webDir: "www"`, so `npx cap sync ios`
+#      copies every file in `www/` into `ios/App/App/public/` and from there
+#      into the .app bundle. That is the path that actually ships to users.
+#      Ignoring a file here does NOT stop that copy.
+#
+# Developer-only web files are therefore stripped *after* the sync, by
+# `scripts/ios-patch.py` (see `DEV_ONLY`), and the build fails outright if
+# any of them survive into the packaged bundle.
+
+# Nothing below is required by `npm install`, `cap add ios`, `cap sync ios`,
+# `xcodebuild` or `scripts/ios-patch.py`.
+scripts/tv-test.mjs
+scripts/season-groups-test.mjs
+scripts/smoke-test.mjs
+scripts/concept-test.mjs
+README.md
+
+# Build output and local noise.
+node_modules/
+package-lock.json
+build/
+Payload/
+*.ipa
+app-ipa.zip
+xcodebuild.log
+.DS_Store
+._*
+__pycache__/
+*.pyc

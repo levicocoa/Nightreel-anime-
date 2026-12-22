@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06060a">
+<title>Nightreel TV</title>
+<style>
+/* =========================================================
+   NIGHTREEL TV — 10-foot interface, D-pad only.
+   Sized in vw/vh so it scales from a 720p panel to 4K.
+   Everything focusable is .f; exactly one has .focused.
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#06060a}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:#fff;-webkit-font-smoothing:antialiased;
+  font-size:1vw;               /* ~19px on a 1920 panel */
+  cursor:none !important;      /* it's a TV; the pointer is noise */
+}
+img{display:block;border:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none}
+html,body,.f,.f *{cursor:none !important}
+::-webkit-scrollbar{width:0;height:0}
+
+:root{
+  --org:#f47521;
+  --org-dim:#b8551a;
+  --ink:#08080c;
+  --ink-2:#111118;
+  --card-w:13vw;
+  --card-h:19.5vw;
+  --rail:9.4vw;
+  --pad:3.2vw;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+/* ---------------- shell ---------------- */
+#tv{position:fixed;inset:0;display:flex;opacity:0;transition:opacity .5s var(--ease)}
+#tv.on{opacity:1}
+
+/* ---------------- left rail ---------------- */
+#rail{
+  width:var(--rail);flex:0 0 var(--rail);height:100%;
+  display:flex;flex-direction:column;justify-content:center;gap:.5vh;
+  padding:0 1.2vw;position:relative;z-index:40;
+  background:linear-gradient(90deg,rgba(6,6,10,.96),rgba(6,6,10,.75) 70%,transparent);
+}
+.brand{display:flex;align-items:center;gap:.6vw;padding:0 .7vw;margin-bottom:2.4vh}
+.brand i{
+  width:2.1vw;height:2.1vw;border-radius:50%;display:block;flex:0 0 auto;
+  background:conic-gradient(from 210deg,var(--org),#ffb066 45%,var(--org));
+  box-shadow:0 0 2vw rgba(244,117,33,.45);
+}
+.brand b{font-size:1.05vw;letter-spacing:.06em;font-weight:800;white-space:nowrap}
+.tab{
+  display:flex;align-items:center;gap:.7vw;
+  padding:1.1vh .8vw;border-radius:.55vw;
+  color:#8e8e9c;font-weight:700;font-size:.88vw;letter-spacing:.01em;
+  position:relative;transition:background .16s,color .16s,transform .16s var(--ease);
+  white-space:nowrap;
+}
+.tab svg{width:1.3vw;height:1.3vw;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab::before{
+  content:"";position:absolute;left:-1.2vw;top:18%;height:64%;width:.26vw;border-radius:0 3px 3px 0;
+  background:var(--org);opacity:0;transition:opacity .16s;
+}
+.tab.focused{background:linear-gradient(90deg,rgba(244,117,33,.24),rgba(244,117,33,.06));color:#fff;transform:translateX(.3vw)}
+.tab.focused::before{opacity:1}
+.tab.focused svg{stroke:var(--org)}
+.tab.focused svg{filter:drop-shadow(0 0 .4vw rgba(244,117,33,.6))}
+
+/* ---------------- stage ---------------- */
+#stage{flex:1;height:100%;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow:hidden;display:none;flex-direction:column}
+.screen.active{display:flex;animation:fade .28s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(.8vh) scale(.995)}to{opacity:1;transform:none}}
+
+/* ---------------- hero ---------------- */
+#hero{position:relative;flex:0 0 auto;height:54vh;margin-bottom:.4vh}
+#hero .bg{position:absolute;inset:0;background-size:cover;background-position:center 28%;transition:opacity .6s var(--ease)}
+#hero .bg::after{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,#06060a 4%,rgba(6,6,10,.72) 38%,transparent 72%),
+    linear-gradient(0deg,#06060a 2%,transparent 46%),
+    linear-gradient(180deg,rgba(6,6,10,.7),transparent 26%);
+}
+#hero .in{position:relative;padding:0 var(--pad);height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:2.2vh}
+#hero .kick{
+  display:inline-flex;align-items:center;gap:.5vw;align-self:flex-start;
+  font-size:.72vw;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--org);margin-bottom:1.1vh;
+}
+#hero .kick::before{content:"";width:1.6vw;height:2px;background:var(--org);border-radius:2px}
+#hero h1{
+  font-size:4vw;line-height:1;font-weight:900;letter-spacing:-.025em;margin:0;
+  max-width:42vw;text-shadow:0 .3vw 2vw rgba(0,0,0,.75);
+}
+#hero .meta{display:flex;align-items:center;gap:.9vw;margin:1.5vh 0 1.2vh;font-size:.86vw;color:#c9c9d2;font-weight:600}
+#hero .meta .dot{width:.22vw;height:.22vw;border-radius:50%;background:#6b6b78}
+#hero .meta .hi{color:#7ee08a}
+#hero .desc{max-width:36vw;font-size:.92vw;line-height:1.55;color:#b6b6c2;margin:0 0 2vh;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#hero .acts{display:flex;gap:.8vw;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:.55vw;
+  padding:1.05vh 1.5vw;border-radius:.55vw;font-size:.92vw;font-weight:700;
+  background:rgba(255,255,255,.1);color:#fff;
+  transition:transform .2s var(--ease),background .18s,box-shadow .2s;
+  white-space:nowrap;transform:translateZ(0);
+}
+.btn svg{width:1.15vw;height:1.15vw;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn.pri{background:var(--org);color:#0d0500;box-shadow:0 .4vw 1.6vw rgba(244,117,33,.28)}
+.btn.pri svg{fill:#0d0500;stroke:none}
+.btn.focused{transform:scale(1.06) translateZ(0);box-shadow:0 0 0 .18vw #fff}
+.btn.pri.focused{background:#ff8a3d}
+#hero .dots{position:absolute;right:var(--pad);bottom:2.6vh;display:flex;gap:.42vw}
+#hero .dots b{width:.5vw;height:.5vw;border-radius:50%;background:rgba(255,255,255,.26);transition:background .25s,width .25s}
+#hero .dots b.on{background:var(--org);width:1.5vw;border-radius:1vw}
+
+/* ---------------- rows ---------------- */
+#rows{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 6vh}
+.row{margin-bottom:3.2vh}
+.row h2{
+  font-size:1.18vw;font-weight:800;letter-spacing:-.01em;margin:0 0 1.2vh;
+  padding:0 var(--pad);display:flex;align-items:center;gap:.7vw;
+}
+.row h2::before{
+  content:"";width:.22vw;height:1.35vh;border-radius:2px;background:var(--org);flex:0 0 auto;
+}
+.row h2 small{font-size:.7vw;font-weight:700;color:var(--org);letter-spacing:.1em;text-transform:uppercase}
+.row{margin-bottom:2.6vh}
+.track{
+  display:flex;gap:1.1vw;padding:1.6vh var(--pad);overflow-x:auto;
+  scroll-padding:0 var(--pad);
+}
+.card{
+  flex:0 0 var(--card-w);width:var(--card-w);position:relative;
+  transition:transform .26s var(--ease);
+  transform:translateZ(0);
+}
+.card .art{
+  width:100%;height:var(--card-h);border-radius:.5vw;overflow:hidden;position:relative;
+  background:linear-gradient(150deg,#16161f,#0c0c12);
+}
+.card .art img{width:100%;height:100%;object-fit:cover}
+.card .art::after{
+  content:"";position:absolute;inset:0;border-radius:.5vw;
+  box-shadow:inset 0 0 0 .1vw rgba(255,255,255,.08);
+  transition:box-shadow .16s;
+}
+.card .badge{
+  position:absolute;top:.55vw;left:.55vw;z-index:2;
+  padding:.22vw .5vw;border-radius:.28vw;
+  font-size:.62vw;font-weight:800;letter-spacing:.05em;
+  background:rgba(6,6,10,.86);
+}
+.card .badge.hot{background:var(--org);color:#0d0500}
+.card .prog{
+  position:absolute;left:0;right:0;bottom:0;height:.28vw;z-index:2;
+  background:rgba(255,255,255,.2);
+}
+.card .prog i{display:block;height:100%;background:var(--org);border-radius:0 .3vw .3vw 0}
+.card .pbar{
+  position:relative;height:.34vw;background:rgba(255,255,255,.09);
+  border-radius:0 0 .62vw .62vw;overflow:hidden;margin-top:-.34vw;
+}
+.card .pbar i{display:block;height:100%;background:var(--org)}
+.card p{
+  margin:.75vh 0 0;font-size:.8vw;font-weight:600;line-height:1.3;color:#c8c8d4;
+  height:2.6em;overflow:hidden;transition:color .16s;
+}
+.card.focused{transform:scale(1.07) translateZ(0);z-index:12}
+.card.focused .art::after{box-shadow:inset 0 0 0 .18vw var(--org),inset 0 -3vw 3vw -1vw rgba(244,117,33,.25)}
+.card.focused p{color:#fff}
+
+/* ---------------- generic page scaffolding ---------------- */
+.page{flex:1;overflow-y:auto;padding:5vh var(--pad) 8vh}
+.hd{margin-bottom:3.4vh}
+.hd h1{font-size:2.5vw;font-weight:800;letter-spacing:-.02em;margin:0 0 .8vh}
+.hd p{font-size:.9vw;color:#8b8b98;margin:0}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-w),1fr));
+  gap:2.4vh 1.1vw;
+}
+.grid .card{width:100%;flex:none}
+
+/* ---------------- browse genres ---------------- */
+.gens{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vh 1.1vw;max-width:74vw}
+.gen{
+  position:relative;height:11vh;border-radius:.7vw;overflow:hidden;
+  display:flex;align-items:center;padding:0 1.5vw;
+  font-size:1.05vw;font-weight:800;letter-spacing:.01em;
+  background:linear-gradient(135deg,#1b1b26,#101018);
+  transition:transform .2s var(--ease),box-shadow .2s;
+  box-shadow:inset 0 0 0 .1vw rgba(255,255,255,.06);
+}
+.gen span{position:relative;z-index:2}
+.gen::after{
+  content:"";position:absolute;right:-2vw;top:-3vh;width:9vw;height:9vw;border-radius:50%;
+  background:radial-gradient(circle,rgba(244,117,33,.28),transparent 68%);
+  transition:transform .3s var(--ease);
+}
+.gen.focused{transform:scale(1.05);box-shadow:inset 0 0 0 .2vw var(--org),0 .5vw 2vw rgba(0,0,0,.6)}
+.gen.focused::after{transform:scale(1.35)}
+
+/* ---------------- search ---------------- */
+#searchwrap{display:flex;gap:2.2vw;align-items:flex-start}
+.kbd{display:grid;gap:.55vw;flex:0 0 auto}
+.krow{display:flex;gap:.55vw}
+.key{
+  width:3.05vw;height:3.05vw;border-radius:.5vw;
+  display:grid;place-items:center;
+  font-size:1vw;font-weight:700;color:#d5d5de;
+  background:rgba(255,255,255,.07);
+  transition:transform .15s var(--ease),background .15s,color .15s,box-shadow .15s;
+}
+.key.wide{width:auto;padding:0 1.1vw;font-size:.85vw}
+.key.focused{background:var(--org);color:#0d0500;transform:scale(1.12);box-shadow:0 0 0 .12vw #fff}
+.qbox{
+  height:4.6vh;border-radius:.55vw;padding:0 1.2vw;display:flex;align-items:center;
+  font-size:1.15vw;font-weight:600;letter-spacing:.03em;
+  background:rgba(255,255,255,.07);margin-bottom:1.8vh;min-width:38vw;
+  box-shadow:inset 0 0 0 .08vw rgba(255,255,255,.1);
+}
+.qbox .ph{color:#6d6d7a}
+.qbox .cur{width:.1vw;height:2.4vh;background:var(--org);margin-left:.08vw;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.results{flex:1;min-width:0}
+.results .grid{grid-template-columns:repeat(auto-fill,minmax(11vw,1fr))}
+
+/* ================= detail =================
+   Two fixed columns. Poster + facts on the left, everything actionable on the
+   right. Nothing is allowed to wrap past the column or run under the rail,
+   which is what turned the old single-column page into a pile. */
+#detail{background:var(--ink)}
+#detail .dbg{position:absolute;inset:0;background-size:cover;background-position:center 20%;opacity:.34}
+#detail .dbg::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--ink) 0%,rgba(6,6,10,.94) 30%,rgba(6,6,10,.82) 100%);
+}
+#detail .dc{
+  position:relative;height:100%;display:flex;gap:2.4vw;
+  padding:5vh 3vw 3vh;overflow:hidden;
+}
+.dcol-l{flex:0 0 15vw;display:flex;flex-direction:column;min-width:0}
+.dcol-r{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+
+.dposter{
+  width:15vw;height:22.5vw;border-radius:.6vw;overflow:hidden;background:#14141c;
+  box-shadow:0 .8vw 3vw rgba(0,0,0,.6);flex:0 0 auto;
+}
+.dposter img{width:100%;height:100%;object-fit:cover}
+.dfacts{margin-top:2.2vh;display:flex;flex-direction:column;gap:1.1vh}
+.dfact{display:flex;flex-direction:column;gap:.15vh}
+.dfact span{font-size:.66vw;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6f6f7e}
+.dfact b{font-size:.92vw;font-weight:700;color:#e4e4ec}
+
+#detail h1{
+  font-size:2.5vw;font-weight:900;letter-spacing:-.025em;margin:0 0 1.1vh;
+  line-height:1.03;max-width:100%;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+#detail .dmeta{
+  display:flex;align-items:center;gap:.8vw;flex-wrap:wrap;
+  font-size:.86vw;color:#b9b9c6;font-weight:700;margin-bottom:1.6vh;
+}
+#detail .dmeta i{width:.2vw;height:.2vw;border-radius:50%;background:#5a5a68}
+#detail .dmeta .hi{color:#7ee08a}
+#detail .dmeta .pill{
+  padding:.2vw .6vw;border-radius:.25vw;background:rgba(255,255,255,.09);
+  font-size:.7vw;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#cfcfdb;
+}
+#detail .ddesc{
+  font-size:.9vw;line-height:1.6;color:#a4a4b2;margin:0 0 2.2vh;max-width:46vw;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+#detail .dacts{display:flex;gap:.7vw;margin-bottom:2.6vh;flex:0 0 auto}
+
+.dsect{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1vh;flex:0 0 auto;
+}
+.dsect .lbl{font-size:.74vw;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#6f6f7e}
+.dsect .cnt{font-size:.74vw;font-weight:700;color:#55555f}
+
+/* Chips scroll inside their own row and never wrap. */
+.seasons{
+  display:flex;gap:.4vw;margin-bottom:.8vh;flex:0 0 auto;
+  overflow-x:auto;overflow-y:hidden;padding:0 0 .6vh;
+}
+.seasons::-webkit-scrollbar{height:0}
+.seasons .chip{
+  flex:0 0 auto;height:2.3vw;padding:0 1vw;border-radius:.4vw;
+  display:grid;place-items:center;
+  font-size:.78vw;font-weight:800;color:#b4b4c0;
+  background:rgba(255,255,255,.06);
+  transition:background .14s,color .14s,transform .14s var(--ease);
+}
+.seasons .chip.on{background:var(--org);color:#0d0500}
+.seasons .chip.focused{transform:scale(1.06);box-shadow:0 0 0 .14vw #fff}
+.seasonname{
+  font-size:.78vw;font-weight:700;color:#71717f;margin:0 0 1.2vh;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;
+}
+
+.epwrap{flex:1;min-height:0;overflow-y:auto;padding-right:.6vw;margin-right:-.6vw}
+.epwrap::-webkit-scrollbar{width:.3vw}
+.epwrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:1vw}
+.eps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55vw}
+.ep{
+  display:flex;gap:.7vw;padding:.7vh .6vw;border-radius:.45vw;
+  background:rgba(255,255,255,.05);
+  transition:transform .14s var(--ease),background .14s,box-shadow .14s;
+  align-items:center;min-width:0;overflow:hidden;
+}
+.ep img{width:5.6vw;height:3.15vw;object-fit:cover;border-radius:.28vw;flex:0 0 auto;background:#15151e}
+.ep .txt{min-width:0;flex:1;overflow:hidden}
+.ep b{
+  display:block;font-size:.72vw;font-weight:700;color:#dcdce4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ep small{font-size:.64vw;color:#797986;display:block;margin-top:.3vh}
+.ep .bar{height:.18vw;background:rgba(255,255,255,.15);border-radius:1vw;margin-top:.5vh;overflow:hidden}
+.ep .bar i{display:block;height:100%;background:var(--org)}
+.ep.focused{background:rgba(244,117,33,.18);transform:scale(1.03);box-shadow:inset 0 0 0 .15vw var(--org)}
+.ep.focused b{color:#fff}
+.dempty{font-size:.82vw;color:#6f6f7e;padding:2vh 0}
+
+/* ---------------- settings ---------------- */
+.rows{max-width:56vw;display:flex;flex-direction:column;gap:.8vh}
+.srow{
+  display:flex;align-items:center;justify-content:space-between;gap:2vw;
+  padding:1.5vh 1.4vw;border-radius:.55vw;background:rgba(255,255,255,.05);
+  transition:background .18s,box-shadow .18s,transform .18s var(--ease);
+}
+.srow .lbl{font-size:.95vw;font-weight:600}
+.srow .lbl small{display:block;font-size:.74vw;color:#84848f;margin-top:.35vh;font-weight:500}
+.srow .val{display:flex;align-items:center;gap:.6vw;font-size:.88vw;color:#9d9daa;font-weight:700}
+.srow .val b{color:var(--org);font-weight:800}
+.srow.focused{background:rgba(244,117,33,.15);box-shadow:inset 0 0 0 .16vw var(--org);transform:scale(1.012)}
+.srow.focused .val b{color:#ffa261}
+.sw{width:2.6vw;height:1.4vw;border-radius:1vw;background:rgba(255,255,255,.16);position:relative;transition:background .2s}
+.sw i{position:absolute;top:.18vw;left:.18vw;width:1.04vw;height:1.04vw;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.sw.on{background:var(--org)}
+.sw.on i{transform:translateX(1.2vw)}
+
+/* ================= player ================= */
+#player{position:fixed;inset:0;background:#000;z-index:100;display:none}
+#player.on{display:block}
+#player video{width:100%;height:100%;object-fit:contain;background:#000}
+
+/* Controls fade in a single compositor-friendly transition and never shift
+   layout, so the overlay appearing does not stutter playback. */
+#pui{position:absolute;inset:0;opacity:0;transition:opacity .22s ease;pointer-events:none}
+#pui.show{opacity:1}
+#pui .top{
+  position:absolute;top:0;left:0;right:0;
+  padding:3.2vh 3vw 7vh;display:flex;align-items:flex-start;justify-content:space-between;gap:2vw;
+  background:linear-gradient(180deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 55%,transparent 100%);
+}
+.ptitlewrap{min-width:0}
+#pui .top b{
+  font-size:1.45vw;font-weight:800;display:block;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;
+}
+#pui .top small{font-size:.8vw;color:#9a9aa8;display:block;margin-top:.5vh;font-weight:600}
+.pqual{
+  flex:0 0 auto;padding:.35vh .8vw;border-radius:.28vw;
+  font-size:.72vw;font-weight:900;letter-spacing:.06em;
+  background:rgba(244,117,33,.9);color:#0d0500;
+}
+.pqual:empty{display:none}
+
+#pui .bot{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:8vh 3vw 3.2vh;
+  background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.5) 60%,transparent 100%);
+}
+#pui .time{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.8vw;color:#c6c6d2;font-weight:700;margin-bottom:1vh;
+  font-variant-numeric:tabular-nums;
+}
+#pui .sc{position:relative;height:.4vw;background:rgba(255,255,255,.2);border-radius:1vw;overflow:hidden;margin-bottom:2vh}
+#pui .sc i{display:block;height:100%;background:var(--org);border-radius:1vw}
+#pui .sc b{
+  position:absolute;top:0;bottom:0;width:.4vw;background:#fff;border-radius:1vw;
+  opacity:0;transition:transform .12s ease,opacity .12s ease;
+}
+#pui .sc.scrub b{opacity:1}
+#pui .hint{display:flex;gap:1.8vw;font-size:.76vw;color:#8a8a97;font-weight:700;align-items:center}
+#pui .hint span{display:flex;align-items:center;gap:.45vw}
+#pui .hint kbd{
+  font:inherit;font-size:.66vw;font-weight:900;padding:.22vw .5vw;border-radius:.24vw;
+  background:rgba(255,255,255,.18);color:#fff;
+}
+#pui .hint .grow{flex:1}
+#pui .hint .src{color:#6e6e7c}
+
+.spin{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.spin i{
+  width:3vw;height:3vw;border-radius:50%;
+  border:.24vw solid rgba(255,255,255,.14);border-top-color:var(--org);
+  animation:sp .8s linear infinite;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+#perr{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:0 12vw}
+#perr.on{display:grid}
+#perr h3{font-size:1.5vw;margin:0 0 1vh;font-weight:800}
+#perr p{font-size:.9vw;color:#9a9aa6;margin:0}
+
+/* ---------------- toast ---------------- */
+#toast{
+  position:fixed;left:50%;bottom:6vh;transform:translate(-50%,2vh);
+  padding:1.3vh 1.8vw;border-radius:.6vw;font-size:.9vw;font-weight:700;
+  background:rgba(20,20,28,.94);box-shadow:0 .6vw 3vw rgba(0,0,0,.6);
+  opacity:0;transition:opacity .25s,transform .25s var(--ease);z-index:200;pointer-events:none;
+  border:.08vw solid rgba(255,255,255,.1);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------------- boot / error ---------------- */
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:#06060a;z-index:300;transition:opacity .45s}
+#boot.gone{opacity:0;pointer-events:none}
+#boot .b{text-align:center}
+#boot i{
+  display:block;width:3.4vw;height:3.4vw;margin:0 auto 2.4vh;border-radius:50%;
+  background:conic-gradient(from 210deg,var(--org),#ffb066 45%,var(--org));
+  animation:spin2 1.4s var(--ease) infinite;
+}
+@keyframes spin2{to{transform:rotate(360deg)}}
+#boot b{font-size:1.15vw;letter-spacing:.32em;text-transform:uppercase;font-weight:800}
+#boot small{display:block;margin-top:1.2vh;font-size:.78vw;color:#6b6b78;letter-spacing:.1em}
+#dbg{
+  position:fixed;left:1vw;bottom:1vw;z-index:500;font:600 .62vw/1.5 ui-monospace,monospace;
+  background:rgba(0,0,0,.8);padding:.6vw;border-radius:.3vw;color:#7ee08a;display:none;white-space:pre;
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="boot"><div class="b"><i></i><b>Nightreel</b><small>TV</small></div></div>
+
+<div id="tv">
+  <aside id="rail">
+    <div class="brand"><i></i><b>NIGHTREEL</b></div>
+    <div class="tab f" data-go="home">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg><span>Home</span>
+    </div>
+    <div class="tab f" data-go="browse">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Browse</span>
+    </div>
+    <div class="tab f" data-go="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>Search</span>
+    </div>
+    <div class="tab f" data-go="mylist">
+      <svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/></svg><span>My List</span>
+    </div>
+    <div class="tab f" data-go="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg><span>Settings</span>
+    </div>
+  </aside>
+
+  <main id="stage">
+    <section class="screen" id="s-home">
+      <div id="hero">
+        <div class="bg"></div>
+        <div class="in">
+          <span class="kick">Featured</span>
+          <h1></h1>
+          <div class="meta"></div>
+          <p class="desc"></p>
+          <div class="acts"></div>
+        </div>
+        <div class="dots"></div>
+      </div>
+      <div id="rows"></div>
+    </section>
+
+    <section class="screen" id="s-browse">
+      <div class="page">
+        <div class="hd"><h1>Browse</h1><p>Pick a genre</p></div>
+        <div class="gens"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-browse-list">
+      <div class="page">
+        <div class="hd"><h1></h1><p></p></div>
+        <div class="grid"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-search">
+      <div class="page">
+        <div class="hd"><h1>Search</h1><p>Pick letters with the D-pad</p></div>
+        <div class="qbox"></div>
+        <div id="searchwrap">
+          <div class="kbd"></div>
+          <div class="results"><div class="grid"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-mylist">
+      <div class="page">
+        <div class="hd"><h1>My List</h1><p></p></div>
+        <div class="grid"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-settings">
+      <div class="page">
+        <div class="hd"><h1>Settings</h1><p>Saved on this TV</p></div>
+        <div class="rows"></div>
+        <p style="margin-top:4vh;font-size:.78vw;color:#5f5f6b">Nightreel TV · Powered by TMDB &amp; OpenSubtitles</p>
+      </div>
+    </section>
+
+    <section class="screen" id="s-detail">
+      <div class="dbg"></div>
+      <div class="dc">
+        <div class="dcol-l">
+          <div class="dposter"><img alt=""></div>
+          <div class="dfacts"></div>
+        </div>
+        <div class="dcol-r">
+          <h1></h1>
+          <div class="dmeta"></div>
+          <p class="ddesc"></p>
+          <div class="dacts"></div>
+          <div class="dsect"><span class="lbl">Episodes</span><span class="cnt"></span></div>
+          <div class="seasons"></div>
+          <div class="seasonname"></div>
+          <div class="epwrap"><div class="eps"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="player">
+  <video id="vd" playsinline crossorigin="anonymous"></video>
+  <div class="spin" id="spin"><i></i></div>
+  <div id="perr"><div><h3>Couldn't play that</h3><p id="perrm">Try another episode, or press Back.</p></div></div>
+  <div id="pui">
+    <div class="top">
+      <div class="ptitlewrap"><b id="ptitle"></b><small id="psub"></small></div>
+      <span class="pqual" id="pqual"></span>
+    </div>
+    <div class="bot">
+      <div class="time"><span id="pcur">0:00</span><span id="pdur">0:00</span></div>
+      <div class="sc" id="psc"><i id="pbar" style="width:0%"></i><b id="phead"></b></div>
+      <div class="hint">
+        <span><kbd>OK</kbd> Play / Pause</span>
+        <span><kbd>◀ ▶</kbd> Seek 10s</span>
+        <span><kbd>BACK</kbd> Exit</span>
+        <span class="grow"></span>
+        <span class="src" id="psrc"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="dbg"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js"></script>
+<script>
+/* =========================================================
+   NIGHTREEL TV
+   Uses the same nra:* storage keys as the phone app. Note the
+   two apps run on different origins (capacitor://localhost vs
+   a real https host), so localStorage does NOT sync between
+   them — the keys are shared for format compatibility only.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  /* ---------------- config ---------------- */
+  var KEY = "303f593c092fd86acde4a524ab7cb8b4";
+  var STREAM_API = "https://movies-production-359442c6.up.railway.app";
+  var API = "https://api.themoviedb.org/3";
+  var IMG = "https://image.tmdb.org/t/p/";
+  /* Base anime filter. Kept free of with_genres so callers can append their
+     own genre list — a second with_genres param would silently REPLACE this
+     one rather than AND with it, which is how the rails ended up full of
+     live-action films. */
+  var BASE = "&with_original_language=ja&without_genres=10762";
+  function animeQ(extraGenres) {
+    return BASE + "&with_genres=16" + (extraGenres ? "," + extraGenres : "");
+  }
+  var AQ = animeQ("");
+  var DEBUG = /[?&]debug=1/.test(location.search);
+  /* Any TV-ish browser: Titan/Philips (NETTV, OMI), plus the Chromium-on-TV
+     user agents Vivaldi and friends report. */
+  var TV_BROWSER = /NETTV|OMI\/|TitanOS|SMART-TV|SmartTV|HbbTV|CE-HTML|Android TV|BRAVIA|webOS|Tizen|AFT[A-Z]/i.test(navigator.userAgent)
+    || /large|tv/i.test(navigator.userAgent) && /TV/i.test(navigator.userAgent);
+  /* Titan's browser delivers OK as a click on whatever the pointer is over.
+     A native TV app delivers OK as a keydown. Track which we are getting so
+     the app can behave correctly either way. */
+  var sawKeyNav = false;
+
+  var LS = {
+    get: function (k, d) {
+      try { var v = localStorage.getItem("nra:" + k); return v == null ? d : JSON.parse(v); }
+      catch (e) { return d; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem("nra:" + k, JSON.stringify(v)); } catch (e) {}
+    }
+  };
+  var S = Object.assign({ subs: "on", autoplay: true, subLang: "en" }, LS.get("tvset", {}));
+  function saveS() { LS.set("tvset", S); }
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function get(p, q) {
+    return fetch(API + p + "?language=en-US&api_key=" + KEY + (q || "")).then(function (r) {
+      if (!r.ok) throw new Error("TMDB " + r.status);
+      return r.json();
+    });
+  }
+  function ttl(i) { return i.name || i.title || ""; }
+  function yr(i) { return (i.first_air_date || i.release_date || "").slice(0, 4); }
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
+  }
+  function art(path, size) { return path ? IMG + size + path : ""; }
+  function toast(m) {
+    var t = $("#toast");
+    t.textContent = m;
+    t.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+  /* Exponentially backoff'd retry so a cold stream proxy still answers. */
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* ---------------- progress / list (shared with the phone app) ---------------- */
+  /* Start of the current anime broadcast season (Jan/Apr/Jul/Oct). */
+  function seasonStart() {
+    var d = new Date();
+    var m = d.getMonth();
+    var q = m - (m % 3);
+    var y = d.getFullYear();
+    return y + "-" + String(q + 1).padStart(2, "0") + "-01";
+  }
+  var getCont = function () { return LS.get("cont", []); };
+  var getProg = function () { return LS.get("epprog", {}); };
+  function epProgress(id, s, n) {
+    var v = (getProg()[id] || {})[s + ":" + n];
+    if (!v || !v.d) return 0;
+    return Math.max(0, Math.min(1, v.t / v.d));
+  }
+  function epResume(id, s, n) {
+    var v = (getProg()[id] || {})[s + ":" + n];
+    if (!v || !v.d || !v.t) return 0;
+    return v.t >= v.d - 90 ? 0 : v.t;
+  }
+  function setProg(id, s, n, t, d) {
+    if (!id || !s || !n || !d || !isFinite(d)) return;
+    var all = getProg();
+    var map = all[id] || {};
+    map[s + ":" + n] = { t: Math.round(t), d: Math.round(d), ts: Date.now() };
+    all[id] = map;
+    LS.set("epprog", all);
+  }
+  var MY = function () { return LS.get("list", []); };
+
+  /* =========================================================
+     FOCUS ENGINE
+     Spatial navigation over .f elements in the active screen.
+     ========================================================= */
+  var focusEl = null;
+
+  function activeScreen() { return $(".screen.active"); }
+
+  function focusables() {
+    var sc = activeScreen();
+    if (!sc) return [];
+    return $$(".f", sc).filter(function (e) {
+      if (e.hidden) return false;
+      var r = e.getBoundingClientRect();
+      return r.width > 1 && r.height > 1;
+    });
+  }
+
+  function setFocus(el, smooth) {
+    if (!el || el === focusEl) return;
+    if (focusEl) focusEl.classList.remove("focused");
+    focusEl = el;
+    el.classList.add("focused");
+    /* scrollIntoView is missing on some old TV engines; never let it break focus. */
+    /* Always instant. Smooth scrolling on every D-pad press is what made the
+       UI feel laggy: each keypress queued an animation the TV GPU could not
+       finish before the next one arrived. */
+    try {
+      if (typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ block: "nearest", inline: "center", behavior: "auto" });
+      }
+    } catch (e) {
+      try { el.scrollIntoView(false); } catch (e2) {}
+    }
+    if (DEBUG) $("#dbg").textContent =
+      "focus: " + (el.dataset.go || el.dataset.id || el.className) + "\nuptime reachable";
+  }
+
+  function firstFocus() {
+    var sc = activeScreen();
+    if (!sc) return;
+    var pref = $(".tab.focused", $("#rail"));
+    var list = focusables();
+    setFocus(list[0] || $(".tab", $("#rail")), false);
+  }
+
+  function move(dir) {
+    var list = focusables();
+    if (!list.length) return;
+    if (!focusEl || list.indexOf(focusEl) < 0) { setFocus(list[0]); return; }
+    var a = focusEl.getBoundingClientRect();
+    var acx = a.left + a.width / 2, acy = a.top + a.height / 2;
+    var best = null, bestScore = Infinity;
+
+    for (var k = 0; k < list.length; k++) {
+      var c = list[k];
+      if (c === focusEl) continue;
+      var b = c.getBoundingClientRect();
+      var dx = (b.left + b.width / 2) - acx;
+      var dy = (b.top + b.height / 2) - acy;
+      var primary, secondary;
+
+      if (dir === "left") {
+        if (b.right > a.left + a.width * 0.35) continue;
+        primary = -dx; secondary = Math.abs(dy);
+      } else if (dir === "right") {
+        if (b.left < a.right - a.width * 0.35) continue;
+        primary = dx; secondary = Math.abs(dy);
+      } else if (dir === "up") {
+        if (b.bottom > a.top + a.height * 0.5) continue;
+        primary = -dy; secondary = Math.abs(dx);
+      } else {
+        if (b.top < a.bottom - a.height * 0.5) continue;
+        primary = dy; secondary = Math.abs(dx);
+      }
+      if (primary < 0) continue;
+      // vertical movement tolerates horizontal drift poorly; and vice versa
+      var weight = (dir === "left" || dir === "right") ? 2.6 : 3.4;
+      var score = primary + secondary * weight;
+      if (score < bestScore) { bestScore = score; best = c; }
+    }
+    if (best) setFocus(best);
+  }
+
+  /* Rapid D-pad input arrives faster than the TV can paint. Batch moves so at
+     most one focus change happens per animation frame. */
+  var pendingDir = null, moveRaf = 0;
+  function queueMove(dir) {
+    pendingDir = dir;
+    if (moveRaf) return;
+    moveRaf = requestAnimationFrame(function () {
+      moveRaf = 0;
+      var d = pendingDir; pendingDir = null;
+      if (d) move(d);
+    });
+  }
+
+  function activate() {
+    if (!focusEl) return;
+    if (focusEl.dataset.go) { go(focusEl.dataset.go); return; }
+    focusEl.click();
+  }
+
+  /* =========================================================
+     POINTER SUPPRESSION
+     cursor:none does not remove the pointer a TV browser draws itself, and
+     Vivaldi only applies it after the next mouse move. Pointer Lock is the
+     only thing that truly removes the OS-level cursor — and it needs a user
+     gesture, so it is armed on the first click (the same click the remote's
+     OK button sends). Best effort: if the browser refuses, nothing breaks.
+     ========================================================= */
+  var lockTried = false;
+  function tryPointerLock() {
+    if (lockTried) return;
+    /* Safe in either mode now: navigation never depends on the cursor, so
+       capturing it costs nothing. D-pad keys and pointer nudges both still
+       work after the lock engages. */
+    lockTried = true;
+    var el = document.documentElement;
+    if (!el.requestPointerLock) return;
+    var done = function () {
+      // Nudge the pointer so the lock engages in engines that need a move.
+      try {
+        el.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, movementX: 0, movementY: 0 }));
+      } catch (e) {}
+    };
+    try {
+      var r = el.requestPointerLock();
+      if (r && r.then) r.then(done).catch(function () { lockTried = false; });
+      else done();
+    } catch (e) { lockTried = false; }
+  }
+  /* While locked there is no cursor at all, so the pointer cannot drive focus.
+     Number pad and any real keys still work. Re-arm on exit. */
+  document.addEventListener("pointerlockchange", function () {
+    if (!document.pointerLockElement) lockTried = false;
+  });
+  /* Every gesture is a chance to capture the cursor. It is retried rather
+     than fired once, because a browser may refuse while the page is still
+     settling. Navigation no longer reads the cursor, so this is always safe. */
+  addEventListener("click", tryPointerLock, { passive: true });
+  addEventListener("keydown", tryPointerLock, { passive: true });
+
+  /* Vivaldi applies cursor:none only after a move, so force one repaint of
+     the cursor property once the page is up. */
+  function kickCursor() {
+    var h = document.documentElement;
+    h.style.cursor = "default";
+    requestAnimationFrame(function () {
+      h.style.cursor = "none";
+      document.body.style.cursor = "none";
+    });
+  }
+
+  /* Last line of defence: if the lock is refused, an idle pointer still gets
+     hidden by hiding it whenever the app has not seen movement recently. */
+  var idlePtr = 0;
+  addEventListener("mousemove", function () {
+    document.documentElement.style.cursor = "";
+    clearTimeout(idlePtr);
+    idlePtr = setTimeout(function () { document.documentElement.style.cursor = "none"; }, 1200);
+  }, { passive: true });
+
+  /* Wire the rail tabs. Without this, pressing OK on a focused tab did
+     nothing — only the hero buttons and cards had handlers. */
+  function wireTabs() {
+    $$(".tab").forEach(function (t) {
+      t.addEventListener("click", function () {
+        if (t.dataset.go === "home" || t.dataset.go === "browse" || t.dataset.go === "search" ||
+            t.dataset.go === "mylist" || t.dataset.go === "settings") {
+          stack = [t.dataset.go];
+          go(t.dataset.go, { push: false });
+        }
+      });
+    });
+  }
+
+  /* ---------------- screen stack ---------------- */
+  var stack = [];
+
+  function show(id) {
+    $$(".screen").forEach(function (s) { s.classList.toggle("active", s.id === id); });
+  }
+
+  function go(name, opts) {
+    opts = opts || {};
+    if (opts.push !== false) stack.push(name);
+    var map = { home: "s-home", browse: "s-browse", search: "s-search", mylist: "s-mylist", settings: "s-settings", detail: "s-detail", list: "s-browse-list" };
+    show(map[name] || "s-home");
+    $$(".tab").forEach(function (t) { t.classList.toggle("focused", t.dataset.go === name); });
+    focusEl = null;
+    render(name, opts);
+  }
+
+  function back() {
+    if ($("#player").classList.contains("on")) { closePlayer(); return; }
+    stack.pop();
+    var prev = stack[stack.length - 1] || "home";
+    go(prev, { push: false });
+  }
+
+  /* =========================================================
+     INPUT
+     Three sources: real keydown (DevView / native), the number
+     pad remap for the Titan browser, and pointer nudges.
+     ========================================================= */
+  var KEYS = {
+    ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
+    Left: "left", Right: "right", Up: "up", Down: "down",
+    37: "left", 38: "up", 39: "right", 40: "down"
+  };
+  /* Titan's TV browser delivers D-pad arrows as a 4px pointer nudge and OK as
+     a click, so the number pad is the reliable fallback there. */
+  var NUMPAD = { Digit2: "up", Digit8: "down", Digit4: "left", Digit6: "right", Numpad2: "up", Numpad8: "down", Numpad4: "left", Numpad6: "right" };
+
+  addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (KEYS[k] || NUMPAD[e.code]) sawKeyNav = true;
+    if (KEYS[k]) { e.preventDefault(); queueMove(KEYS[k]); return; }
+    if (NUMPAD[e.code]) { e.preventDefault(); queueMove(NUMPAD[e.code]); return; }
+
+    if (k === "Enter" || k === " " || k === "Select" || e.code === "Digit5" || e.code === "Numpad5") {
+      e.preventDefault(); activate(); return;
+    }
+    if (k === "Backspace" || k === "Escape" || k === "GoBack" || k === "BrowserBack" ||
+        k === "0" || e.code === "Digit0" || e.code === "Numpad0") {
+      e.preventDefault(); back(); return;
+    }
+    if (k === "MediaPlayPause") { e.preventDefault(); togglePlay(); return; }
+
+    if (DEBUG) { $("#dbg").style.display = "block"; $("#dbg").textContent = "key: " + k + " / " + e.code; }
+  });
+
+  /* =========================================================
+     POINTER-MODE DETECTION
+     Titan's browser turns every remote arrow press into a real pointer move.
+     Hovering whatever the cursor passes over hijacks focus (it grabs cards on
+     the way past and swallows OK), so the cursor is NOT allowed to set focus.
+     Instead the movement itself is translated into one D-pad step per press.
+     A real mouse simply never crosses the threshold.
+     ========================================================= */
+  var ptrAccX = 0, ptrAccY = 0, ptrLast = 0, ptrMode = TV_BROWSER;
+
+  addEventListener("mousemove", function (e) {
+    var mx = e.movementX || 0, my = e.movementY || 0;
+    if (!mx && !my) return;
+    ptrAccX += mx;
+    ptrAccY += my;
+    var now = Date.now();
+    /* The browser has already moved its own cursor by the time this fires, so
+       compare against a small threshold rather than waiting for a real drag. */
+    if (Math.abs(ptrAccX) < 3 && Math.abs(ptrAccY) < 3) return;
+    if (now - ptrLast < 70) return;
+    var dir = Math.abs(ptrAccX) > Math.abs(ptrAccY)
+      ? (ptrAccX > 0 ? "right" : "left")
+      : (ptrAccY > 0 ? "down" : "up");
+    ptrAccX = 0; ptrAccY = 0; ptrLast = now;
+    ptrMode = true;
+    queueMove(dir);
+  }, { passive: true });
+
+  /* The remote's OK button arrives as a click at the pointer position. If that
+     lands on nothing (gap between cards, page margin) the press would be
+     swallowed, so fall back to whatever is focused. */
+  /* A pointer OK press lands wherever the cursor happens to be. If that is not
+     on a control — a gap between cards, the page margin, the hero backdrop —
+     the press would do nothing at all. Route it to the focused element
+     instead, so OK always acts on what is visibly highlighted. */
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".f")) return;   // real control, let it handle itself
+    if (sawKeyNav) return;                                     // native D-pad: OK is a keydown
+    if (focusEl) { e.preventDefault(); activate(); }
+  }, true);
+
+  /* Keep Back inside the app: a spare history entry absorbs the browser's own
+     history navigation so we never fall out to the TV home screen. */
+  history.pushState({ nr: 1 }, "");
+  addEventListener("popstate", function () {
+    history.pushState({ nr: 1 }, "");
+    back();
+  });
+
+  /* =========================================================
+     RENDERING
+     ========================================================= */
+  var I = {
+    play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+  };
+
+  var heroItems = [], heroIdx = 0, curItem = null, curSeason = 1;
+
+  function cardEl(i, opts) {
+    opts = opts || {};
+    var d = document.createElement("div");
+    d.className = "card f";
+    d.dataset.id = i.id;
+    var prog = opts.progress;
+    var pct = prog ? Math.round(prog * 100) : 0;
+    var badge = i.vote_average >= 8 ? '<span class="badge hot">' + Number(i.vote_average).toFixed(1) + "</span>"
+      : (i.vote_average ? '<span class="badge">' + Number(i.vote_average).toFixed(1) + "</span>" : "");
+    d.innerHTML =
+      '<div class="art">' + badge + (art(i.poster_path, "w342") ? '<img src="' + art(i.poster_path, "w342") + '" alt="" loading="lazy">' : "") + "</div>" +
+      (pct ? '<div class="pbar"><i style="width:' + pct + '%"></i></div>' : "") +
+      "<p>" + esc(ttl(i)) + "</p>";
+    d.addEventListener("click", function () { openDetail(i, true); });
+    d.addEventListener("focusin", function () { setFocus(d, false); });
+    return d;
+  }
+
+  function renderHome() {
+    var rows = $("#rows");
+    rows.innerHTML = "";
+    rows.scrollTop = 0;
+
+    // ---- hero ----
+    get("/discover/tv", animeQ("") + "&sort_by=popularity.desc&vote_count.gte=200").then(function (r) {
+      heroItems = (r.results || []).filter(function (x) {
+        return x.backdrop_path && x.original_language === "ja" && (x.genre_ids || []).indexOf(16) >= 0;
+      }).slice(0, 5);
+      heroIdx = 0;
+      paintHero();
+    }).catch(function () {});
+
+    // ---- rows ----
+    var today = new Date().toISOString().slice(0, 10);
+    /* Six rails: enough to feel full, few enough that a TV GPU can paint
+       them. 12 cards each keeps the request count sane. */
+    var defs = [
+      { t: "Continue Watching", local: "cont" },
+      { t: "Popular Anime", p: "/discover/tv", q: animeQ("") + "&sort_by=popularity.desc&vote_count.gte=100" },
+      { t: "Airing This Season", p: "/discover/tv", q: animeQ("") + "&first_air_date.gte=" + seasonStart() + "&sort_by=popularity.desc&vote_count.gte=10" },
+      { t: "Highest Rated", p: "/discover/tv", q: animeQ("") + "&sort_by=vote_average.desc&vote_count.gte=500" },
+      { t: "Action & Adventure", p: "/discover/tv", q: animeQ("10759") + "&sort_by=popularity.desc&vote_count.gte=50" },
+      { t: "Anime Films", p: "/discover/movie", q: animeQ("") + "&sort_by=popularity.desc&vote_count.gte=100", movie: true }
+    ];
+
+    defs.forEach(function (def) {
+      var sec = document.createElement("section");
+      sec.className = "row";
+      sec.innerHTML = '<h2>' + esc(def.t) + "</h2><div class='track'></div>";
+      rows.appendChild(sec);
+      var track = $(".track", sec);
+
+      if (def.local === "cont") {
+        var c = getCont().filter(function (x) { return x.backdrop_path || x.poster_path; });
+        if (!c.length) { sec.remove(); return; }
+        c.forEach(function (x) {
+          var p = (x.ep && epProgress(x.id, x.ep.s, x.ep.n)) || 0;
+          track.appendChild(cardEl(x, { progress: p }));
+        });
+        return;
+      }
+
+      get(def.p, def.q).then(function (r) {
+        (r.results || []).filter(function (x) { return x.poster_path; }).slice(0, 12).forEach(function (x) {
+          if (def.movie) x.media_type = "movie";
+          track.appendChild(cardEl(x));
+        });
+        if (!track.children.length) sec.remove();
+      }).catch(function () { sec.remove(); });
+    });
+  }
+
+  function paintHero() {
+    var i = heroItems[heroIdx];
+    if (!i) return;
+    var hero = $("#hero");
+    $(".bg", hero).style.backgroundImage = "url(" + art(i.backdrop_path, "w1280") + ")";
+    $("h1", hero).textContent = ttl(i);
+    $(".kick", hero).textContent = i.media_type === "movie" ? "Featured Movie" : "Featured Series";
+    $(".desc", hero).textContent = i.overview || "";
+    var g = (i.genre_ids || []).slice(0, 2).map(function (id) { return GENRE[id]; }).filter(Boolean).join(" · ");
+    $(".meta", hero).innerHTML =
+      (yr(i) ? "<span>" + esc(yr(i)) + "</span><span class='dot'></span>" : "") +
+      (i.vote_average ? "<span class='hi'>" + Number(i.vote_average).toFixed(1) + " ★</span><span class='dot'></span>" : "") +
+      (g ? "<span>" + esc(g) + "</span>" : "") +
+      "<span class='dot'></span><span>Sub | Dub</span>";
+
+    var acts = $(".acts", hero);
+    acts.innerHTML = "";
+    var play = document.createElement("button");
+    play.className = "btn pri f";
+    play.innerHTML = I.play + "<span>Play</span>";
+    play.addEventListener("click", function () { startItem(i); });
+    var more = document.createElement("button");
+    more.className = "btn f";
+    more.innerHTML = I.plus + "<span>More Info</span>";
+    more.addEventListener("click", function () { openDetail(i, true); });
+    acts.appendChild(play); acts.appendChild(more);
+
+    var dots = $(".dots", hero);
+    dots.innerHTML = heroItems.map(function (_, k) {
+      return "<b class='" + (k === heroIdx ? "on" : "") + "'></b>";
+    }).join("");
+
+    if (!focusEl) setFocus(play, false);
+  }
+
+  function startAutoRotate() {
+    setInterval(function () {
+      if (!heroItems.length) return;
+      if (activeScreen() !== $("#s-home")) return;
+      if (focusEl && $("#hero").contains(focusEl) && focusEl !== $(".btn", $("#hero"))) return;
+      heroIdx = (heroIdx + 1) % heroItems.length;
+      paintHero();
+    }, 12000);
+  }
+
+  /* ---------------- genres ---------------- */
+  var GENRE = { 10759: "Action & Adventure", 16: "Anime", 35: "Comedy", 80: "Crime", 99: "Documentary", 18: "Drama", 10751: "Family", 14: "Fantasy", 36: "History", 27: "Horror", 10762: "Kids", 9648: "Mystery", 10749: "Romance", 878: "Sci-Fi", 53: "Thriller", 10768: "War", 37: "Western", 12: "Adventure" };
+  var GENRE_PICK = [10759, 35, 18, 14, 27, 9648, 10749, 878, 53];
+
+  function renderBrowse() {
+    var g = $("#s-browse .gens");
+    g.innerHTML = "";
+    GENRE_PICK.forEach(function (id) {
+      var d = document.createElement("div");
+      d.className = "gen f";
+      d.innerHTML = "<span>" + esc(GENRE[id]) + "</span>";
+      d.addEventListener("click", function () { openGenre(id); });
+      g.appendChild(d);
+    });
+    setFocus($(".gen", g), false);
+  }
+
+  function openGenre(id) {
+    stack.push("list");
+    show("s-browse-list");
+    focusEl = null;
+    var sc = $("#s-browse-list");
+    $("h1", sc).textContent = GENRE[id];
+    $("p", sc).textContent = "Popular titles";
+    var grid = $(".grid", sc);
+    grid.innerHTML = "";
+    get("/discover/tv", AQ + "&with_genres=" + id + "&sort_by=popularity.desc&vote_count.gte=20").then(function (r) {
+      (r.results || []).filter(function (x) { return x.poster_path; }).forEach(function (x) {
+        grid.appendChild(cardEl(x));
+      });
+      setFocus($(".card", grid), false);
+    }).catch(function () { toast("Couldn't load that genre"); });
+  }
+
+  /* ---------------- search ---------------- */
+  var query = "", searchTimer = 0;
+
+  var LAYOUT = [
+    "ABCDEFGHIJ",
+    "KLMNOPQRST",
+    "UVWXYZ1234",
+    "567890"
+  ];
+
+  function renderSearch() {
+    var sc = $("#s-search");
+    var kbd = $(".kbd", sc);
+    if (!kbd.children.length) {
+      LAYOUT.forEach(function (line) {
+        var row = document.createElement("div");
+        row.className = "krow";
+        line.split("").forEach(function (ch) {
+          var b = document.createElement("button");
+          b.className = "key f";
+          b.textContent = ch;
+          b.addEventListener("click", function () { typeKey(ch); });
+          row.appendChild(b);
+        });
+        kbd.appendChild(row);
+      });
+      var row = document.createElement("div");
+      row.className = "krow";
+      [["Space", " "], ["Delete", "DEL"], ["Clear", "CLR"]].forEach(function (p) {
+        var b = document.createElement("button");
+        b.className = "key wide f";
+        b.textContent = p[0];
+        b.addEventListener("click", function () { typeKey(p[1]); });
+        row.appendChild(b);
+      });
+      kbd.appendChild(row);
+    }
+    paintQuery(sc);
+    if (!focusEl) setFocus($(".key", kbd), false);
+  }
+
+  function paintQuery(sc) {
+    var box = $(".qbox", sc || $("#s-search"));
+    box.innerHTML = query
+      ? esc(query) + '<span class="cur"></span>'
+      : '<span class="ph">Type a title…</span><span class="cur"></span>';
+  }
+
+  function typeKey(ch) {
+    if (ch === "DEL") query = query.slice(0, -1);
+    else if (ch === "CLR") query = "";
+    else if (query.length < 32) query += ch;
+    paintQuery();
+    clearTimeout(searchTimer);
+    if (!query.trim()) { $("#s-search .results .grid").innerHTML = ""; return; }
+    searchTimer = setTimeout(runSearch, 420);
+  }
+
+  function runSearch() {
+    var q = query.trim();
+    if (!q) return;
+    var grid = $("#s-search .results .grid");
+    get("/search/tv", "&query=" + encodeURIComponent(q) + "&include_adult=false").then(function (r) {
+      grid.innerHTML = "";
+      var list = (r.results || []).filter(function (x) { return x.poster_path; }).slice(0, 15);
+      if (!list.length) {
+        grid.innerHTML = "<p style='color:#7a7a88;font-size:.9vw;grid-column:1/-1'>No matches for “" + esc(q) + "”</p>";
+        return;
+      }
+      list.forEach(function (x) { grid.appendChild(cardEl(x)); });
+    }).catch(function () {});
+  }
+
+  /* ---------------- my list ---------------- */
+  function renderList() {
+    var sc = $("#s-mylist");
+    var grid = $(".grid", sc);
+    var list = MY().filter(function (x) { return x.poster_path || x.backdrop_path; });
+    $("p", sc).textContent = list.length ? list.length + " saved" : "Nothing saved yet";
+    grid.innerHTML = "";
+    if (!list.length) {
+      grid.innerHTML = "<p style='color:#7a7a88;font-size:.95vw;grid-column:1/-1'>Open a show and press “Add to My List”.</p>";
+      focusEl = null;
+      return;
+    }
+    list.forEach(function (x) { grid.appendChild(cardEl(x)); });
+    setFocus($(".card", grid), false);
+  }
+
+  /* ---------------- settings ---------------- */
+  function srow(label, sub, valueHtml, onActivate) {
+    var d = document.createElement("div");
+    d.className = "srow f";
+    d.innerHTML = '<div class="lbl">' + esc(label) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div>" +
+      '<div class="val">' + valueHtml + "</div>";
+    d.addEventListener("click", onActivate);
+    return d;
+  }
+
+  function renderSettings() {
+    var box = $("#s-settings .rows");
+    box.innerHTML = "";
+
+    box.appendChild(srow("Subtitles", "Use the English track when a stream offers one",
+      "<span class='sw " + (S.subs === "on" ? "on" : "") + "'><i></i></span>", function () {
+        S.subs = S.subs === "on" ? "off" : "on"; saveS(); renderSettings();
+        toast("Subtitles " + (S.subs === "on" ? "on" : "off"));
+      }));
+
+    box.appendChild(srow("Autoplay next episode", "Start the next one when this finishes",
+      "<span class='sw " + (S.autoplay ? "on" : "") + "'><i></i></span>", function () {
+        S.autoplay = !S.autoplay; saveS(); renderSettings();
+        toast("Autoplay " + (S.autoplay ? "on" : "off"));
+      }));
+
+    box.appendChild(srow("Clear Continue Watching", "Removes progress on the home row",
+      "<b>Clear</b>", function () {
+        LS.set("cont", []); LS.set("epprog", {});
+        toast("Watch history cleared");
+      }));
+
+    box.appendChild(srow("Clear My List", "Removes every saved title",
+      "<b>Clear</b>", function () {
+        LS.set("list", []);
+        toast("My List cleared");
+      }));
+
+    box.appendChild(srow("Build", "Nightreel TV · " + (TV_BROWSER ? "Titan browser mode" : "native mode"),
+      "<b>v1</b>", function () {}));
+
+    setFocus($(".srow", box), false);
+  }
+
+  /* ---------------- detail ---------------- */
+  function openDetail(i, push) {
+    curItem = i;
+    curSeason = 1;
+    if (push !== false) stack.push("detail");
+    show("s-detail");
+    focusEl = null;
+
+    var sc = $("#s-detail");
+    $(".dbg", sc).style.backgroundImage = "url(" + art(i.backdrop_path || i.poster_path, "w1280") + ")";
+
+    var poster = $(".dposter img", sc);
+    var pi = art(i.poster_path, "w342");
+    poster.style.display = pi ? "block" : "none";
+    poster.src = pi || "";
+
+    $("h1", sc).textContent = ttl(i);
+    $(".ddesc", sc).textContent = i.overview || "";
+    $(".dfacts", sc).innerHTML = "";
+    $(".dmeta", sc).innerHTML = "";
+
+    var saved = MY().some(function (x) { return x.id === i.id; });
+    var acts = $(".dacts", sc);
+    acts.innerHTML = "";
+
+    var play = document.createElement("button");
+    play.className = "btn pri f";
+    play.innerHTML = I.play + "<span>Play</span>";
+    play.addEventListener("click", function () { startItem(i); });
+
+    var add = document.createElement("button");
+    add.className = "btn f";
+    add.innerHTML = (saved ? I.check : I.plus) + "<span>" + (saved ? "In My List" : "My List") + "</span>";
+    add.addEventListener("click", function () {
+      var list = MY();
+      var has = list.some(function (x) { return x.id === i.id; });
+      if (has) list = list.filter(function (x) { return x.id !== i.id; });
+      else list.unshift({ id: i.id, media_type: i.media_type || "tv", name: i.name, title: i.title, poster_path: i.poster_path, backdrop_path: i.backdrop_path, vote_average: i.vote_average, first_air_date: i.first_air_date, release_date: i.release_date });
+      LS.set("list", list);
+      toast(has ? "Removed from My List" : "Added to My List");
+      add.innerHTML = (has ? I.plus : I.check) + "<span>" + (has ? "My List" : "In My List") + "</span>";
+    });
+
+    acts.appendChild(play); acts.appendChild(add);
+    setFocus(play, false);
+
+    /* Episodes stay hidden until we know whether this is a film. */
+    $(".dsect", sc).style.display = "none";
+    $(".seasons", sc).style.display = "none";
+    $(".seasonname", sc).style.display = "none";
+    $(".epwrap", sc).style.display = "none";
+
+    var type = i.media_type === "movie" ? "movie" : "tv";
+    get("/" + type + "/" + i.id).then(function (d) {
+      var genres = (d.genres || []).map(function (x) { return x.name; });
+      var isMovie = type === "movie";
+
+      var meta = [];
+      if (yr(d)) meta.push("<span>" + esc(yr(d)) + "</span>");
+      if (d.vote_average) meta.push("<span class='hi'>" + Number(d.vote_average).toFixed(1) + " ★</span>");
+      if (d.number_of_seasons) meta.push("<span>" + d.number_of_seasons + " season" + (d.number_of_seasons > 1 ? "s" : "") + "</span>");
+      if (isMovie && d.runtime) meta.push("<span>" + d.runtime + "m</span>");
+      meta.push("<span class='pill'>Sub | Dub</span>");
+      $(".dmeta", sc).innerHTML = meta.join("<i></i>");
+      if (d.overview) $(".ddesc", sc).textContent = d.overview;
+
+      var facts = [];
+      if (genres.length) facts.push(["Genre", genres.slice(0, 3).join(" · ")]);
+      if (d.vote_count) facts.push(["Votes", d.vote_count.toLocaleString()]);
+      if (isMovie && d.release_date) facts.push(["Released", d.release_date]);
+      if (!isMovie && d.first_air_date) facts.push(["First aired", d.first_air_date]);
+      if (!isMovie && d.number_of_episodes) facts.push(["Episodes", String(d.number_of_episodes)]);
+      if (d.status) facts.push(["Status", d.status]);
+      $(".dfacts", sc).innerHTML = facts.map(function (f) {
+        return '<div class="dfact"><span>' + esc(f[0]) + "</span><b>" + esc(f[1]) + "</b></div>";
+      }).join("");
+
+      if (isMovie) return;
+
+      $(".dsect", sc).style.display = "";
+      $(".seasons", sc).style.display = "";
+      $(".seasonname", sc).style.display = "";
+      $(".epwrap", sc).style.display = "";
+      paintSeasons(d);
+    }).catch(function () {
+      $(".dmeta", sc).innerHTML = "";
+    });
+  }
+
+  function paintSeasons(d) {
+    var sc = $("#s-detail");
+    var sb = $(".seasons", sc);
+    var list = (d.seasons || []).filter(function (s) { return s.season_number > 0; });
+    sb.innerHTML = "";
+
+    list.forEach(function (s) {
+      var b = document.createElement("button");
+      var on = s.season_number === curSeason;
+      b.className = "chip f" + (on ? " on" : "");
+      /* Short chip. The arc's real name goes on its own line, so a show with
+         20 episode groups is still one tidy row instead of a wall of pills. */
+      b.textContent = list.length > 1 ? "S" + s.season_number : "Episodes";
+      b.dataset.season = s.season_number;
+      b.title = s.name;
+      b.addEventListener("click", function () {
+        curSeason = s.season_number;
+        paintSeasons(d);
+        var same = sb.querySelector('[data-season="' + s.season_number + '"]');
+        if (same) setFocus(same, false);
+      });
+      sb.appendChild(b);
+    });
+
+    var cur = list.filter(function (s) { return s.season_number === curSeason; })[0];
+    $(".seasonname", sc).textContent = cur ? cur.name : "";
+    $(".dsect .cnt", sc).textContent = (d.number_of_episodes || "") ? d.number_of_episodes + " total" : "";
+
+    loadEps(d, curSeason);
+  }
+
+  function loadEps(d, sn) {
+    var box = $("#s-detail .eps");
+    box.innerHTML = "<div class='dempty'>Loading…</div>";
+    get("/tv/" + d.id + "/season/" + sn).then(function (r) {
+      box.innerHTML = "";
+      var eps = (r.episodes || []);
+      if (!eps.length) { box.innerHTML = "<div class='dempty'>No episodes listed.</div>"; return; }
+      eps.forEach(function (e) {
+        var pct = Math.round(epProgress(d.id, sn, e.episode_number) * 100);
+        var el2 = document.createElement("div");
+        el2.className = "ep f";
+        el2.innerHTML =
+          (e.still_path ? '<img src="' + art(e.still_path, "w300") + '" alt="" loading="lazy">' : "") +
+          '<div class="txt"><b>' + esc(e.episode_number + ". " + (e.name || "")) + "</b>" +
+          "<small>" + (e.runtime ? e.runtime + "m" : "") + (pct ? " · " + pct + "%" : "") + "</small>" +
+          (pct ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : "") + "</div>";
+        el2.addEventListener("click", function () { playEpisode(d, { s: sn, n: e.episode_number }); });
+        box.appendChild(el2);
+      });
+    }).catch(function () {
+      box.innerHTML = "<div class='dempty'>Couldn't load episodes.</div>";
+    });
+  }
+
+  /* ---------------- routing ---------------- */
+  function render(name, opts) {
+    if (name === "home") { renderHome(); setFocus($('[data-go="home"]'), false); return; }
+    if (name === "browse") { renderBrowse(); return; }
+    if (name === "search") { renderSearch(); return; }
+    if (name === "mylist") { renderList(); return; }
+    if (name === "settings") { renderSettings(); return; }
+    if (name === "detail") {
+      /* The DOM is already populated when returning from the player; only
+         rebuild when we're actually opening a new title. */
+      if (opts.item) { openDetail(opts.item, false); return; }
+      if (opts.reopen && curItem) { openDetail(curItem, false); return; }
+      var sc = $("#s-detail");
+      var t = sc.querySelector(".btn.pri.f, .seasons .chip.f, .ep.f");
+      if (t) setFocus(t, false);
+    }
+  }
+
+  function startItem(i) {
+    if ((i.media_type || "tv") === "movie") { playMovie(i); return; }
+    var c = getCont().filter(function (x) { return x.id === i.id; })[0];
+    var ep = (c && c.ep) ? c.ep : (LS.get("lastep", {})[i.id] || { s: 1, n: 1 });
+    playEpisode(i, { s: ep.s || 1, n: ep.n || ep.e || 1 });
+  }
+
+  /* =========================================================
+     PLAYER
+     Chromium 112 has MSE, so hls.js drives playback directly.
+     ========================================================= */
+  var vd = $("#vd"), hls = null, pitem = null, pep = null, hideT = 0, tickT = 0;
+
+  function showPUI() {
+    $("#pui").classList.add("show");
+    clearTimeout(hideT);
+    hideT = setTimeout(function () { $("#pui").classList.remove("show"); }, 4000);
+  }
+
+  function togglePlay() {
+    if (!$("#player").classList.contains("on")) return;
+    if (vd.paused) vd.play().catch(function () {}); else vd.pause();
+    showPUI();
+  }
+
+  function playMovie(i) { open(i, null); }
+
+  function playEpisode(i, ep) { open(i, ep); }
+
+  function open(i, ep) {
+    pitem = i; pep = ep;
+    $("#player").classList.add("on");
+    $("#perr").classList.remove("on");
+    $("#spin").style.display = "grid";
+    $("#ptitle").textContent = ttl(i);
+    $("#psub").textContent = ep ? "Season " + ep.s + " · Episode " + ep.n : (yr(i) || "");
+    showPUI();
+    resolveAndPlay();
+  }
+
+  function closePlayer() {
+    try { vd.pause(); } catch (e) {}
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    vd.removeAttribute("src");
+    vd.load();
+    $("#player").classList.remove("on");
+    clearInterval(tickT);
+    focusEl = null;
+    var prev = stack[stack.length - 1] || "home";
+    go(prev, { push: false });
+    /* Restore a sensible focus target after closing. */
+    setTimeout(function () {
+      if (focusEl) return;
+      var sc = activeScreen();
+      var t = sc && sc.querySelector(".btn.pri.f, .ep.f, .card.f");
+      if (t) setFocus(t, false);
+      else { var tab = $('.tab[data-go="home"]'); if (tab) setFocus(tab, false); }
+    }, 120);
+  }
+
+  function streamFail(msg) {
+    /* Silently hop to the next ranked source before bothering the viewer. */
+    if (queueIdx + 1 < playQueue.length) {
+      queueIdx++;
+      $("#perrm").textContent = "Switching source (" + (queueIdx + 1) + "/" + playQueue.length + ")…";
+      startStream(playQueue[queueIdx]);
+      return;
+    }
+    $("#spin").style.display = "none";
+    $("#perrm").textContent = msg || "Try another episode, or press Back.";
+    $("#perr").classList.add("on");
+  }
+
+  var playQueue = [], queueIdx = 0;
+
+  function resolveAndPlay() {
+    var i = pitem, ep = pep;
+    var path = ep ? "/api/stream/tv/" + i.id + "/" + ep.s + "/" + ep.n : "/api/stream/movie/" + i.id;
+    var tries = 0;
+
+    (function attempt() {
+      tries++;
+      $("#spin").style.display = "grid";
+      $("#perrm").textContent = tries > 1 ? "Trying another server…" : "Finding the best source…";
+      fetch(STREAM_API + path)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          var list = (data && data.streams) || [];
+          if (!list.length) {
+            if (tries < 3) { setTimeout(attempt, 1400); return; }
+            streamFail("No stream available for this episode yet.");
+            return;
+          }
+          return buildQueue(list).then(function (queue) {
+            if (!queue.length) { streamFail("Every source for this episode looked like junk."); return; }
+            playQueue = queue;
+            queueIdx = 0;
+            startStream(queue[0]);
+          });
+        })
+        .catch(function () {
+          if (tries < 3) { setTimeout(attempt, 1600); return; }
+          streamFail("The stream service didn't answer.");
+        });
+    })();
+  }
+
+  /* =========================================================
+     STREAM SELECTION
+     Names lie: a provider called "1080p" often serves 720, and some serve
+     nothing at all. Score by name first, then actually fetch the top few and
+     read the real height out of the HLS manifest. Highest confirmed wins;
+     if nothing confirms, fall back to the best guess rather than failing.
+     ========================================================= */
+  var JUNK = /doubleclick|googlesyndication|adserver|popads|popcash|propeller|exoclick|juicyads|trafficjunky|vast|vmap|preroll|midroll|\.html($|\?)|click\.php|out\.php/;
+
+  function scoreStream(s) {
+    var name = ((s.providerName || "") + " " + (s.provider || "") + " " + (s.name || "") + " " + (s.quality || "") + " " + (s.rawQuality || "") + " " + (s.url || "")).toLowerCase();
+    if (JUNK.test(name)) return -1;
+    var score = 0;
+    if (/2160|4k|uhd/.test(name)) score += 4000;
+    else if (/1440|2k/.test(name)) score += 3000;
+    else if (/1080|fhd/.test(name)) score += 2000;
+    else if (/720/.test(name)) score += 1000;
+    else if (/480/.test(name)) score += 400;
+    else if (/360/.test(name)) score += 100;
+    if (/vidfast|megacloud|vidcloud|upcloud|rabbitstream|filemoon|streamwish/.test(name)) score += 350;
+    if (s.type === "hls" || /\.m3u8/i.test(s.url || "")) score += 200;
+    return score;
+  }
+
+  function proxyUrl(s) {
+    var headers = (s.headers && Object.keys(s.headers).length)
+      ? "&headers=" + encodeURIComponent(JSON.stringify(s.headers))
+      : "";
+    return STREAM_API + "/api/proxy?url=" + encodeURIComponent(s.url) + headers;
+  }
+
+  /* Read the real quality out of a manifest / response. Returns a height, or 0. */
+  function probeHeight(url, isHls) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, 5000);
+    return fetch(url, { signal: ctrl ? ctrl.signal : undefined, headers: { Range: "bytes=0-4095" } })
+      .then(function (r) {
+        clearTimeout(timer);
+        if (!r.ok) return 0;
+        var ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (ct.indexOf("text/html") >= 0) return -1;        // ad page, not video
+        if (isHls || ct.indexOf("mpegurl") >= 0 || ct.indexOf("m3u8") >= 0) {
+          return r.text().then(function (txt) {
+            if (txt.indexOf("#EXTM3U") < 0) return -1;
+            var best = 0, m;
+            var re = /RESOLUTION=\d+x(\d+)/gi;
+            while ((m = re.exec(txt))) best = Math.max(best, parseInt(m[1], 10) || 0);
+            if (!best) {
+              var re2 = /(2160|1440|1080|720|480|360)p/gi;
+              while ((m = re2.exec(txt))) best = Math.max(best, parseInt(m[1], 10) || 0);
+            }
+            if (!best && txt.indexOf("#EXTINF") < 0) return -1;   // a playlist with no segments
+            return best || 720;
+          });
+        }
+        if (ct.indexOf("video/") === 0 || ct.indexOf("octet-stream") >= 0) return 720;
+        return 0;
+      })
+      .catch(function () { clearTimeout(timer); return 0; });
+  }
+
+  /* Build a ranked, probed queue. Resolves with the best real source first. */
+  function buildQueue(list) {
+    var scored = list.filter(function (s) { return s && s.url; })
+      .map(function (s) { return { s: s, score: scoreStream(s) }; })
+      .filter(function (x) { return x.score >= 0; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .slice(0, 6);
+
+    return Promise.all(scored.map(function (x) {
+      var isHls = x.s.type === "hls" || /\.m3u8/i.test(x.s.url || "");
+      return probeHeight(proxyUrl(x.s), isHls).then(function (h) {
+        return { s: x.s, isHls: isHls, height: h, name: x.score + (h > 0 ? h * 10 : -100000) };
+      });
+    })).then(function (probed) {
+      var good = probed.filter(function (x) { return x.height > 0; });
+      var bad = probed.filter(function (x) { return x.height === 0; });   // unverified, keep as last resort
+      good.sort(function (a, b) { return b.height - a.height || b.name - a.name; });
+      var ordered = good.concat(bad);
+      return ordered.map(function (x) {
+        return {
+          url: proxyUrl(x.s),
+          isHls: x.isHls,
+          height: x.height,
+          label: x.height > 0 ? x.height + "p" : "Auto",
+          provider: x.s.providerName || x.s.provider || "Server",
+          subs: x.s.subs || []
+        };
+      });
+    });
+  }
+
+  function startStream(src) {
+    var resume = pep ? epResume(pitem.id, pep.s, pep.n) : 0;
+    $("#pqual").textContent = src.label || "";
+
+    function attach() {
+      if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+      var isHls = src.isHls || /\.m3u8/i.test(src.url);
+
+      if (isHls && window.Hls && Hls.isSupported()) {
+        hls = new Hls({
+          maxBufferLength: 40,
+          maxMaxBufferLength: 90,
+          enableWorker: true,
+          lowLatencyMode: false,
+          /* Prefer the best rendition available rather than starting low. */
+          startLevel: -1,
+          capLevelToPlayerSize: false
+        });
+        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+          /* Pick the highest level the connection can actually pull. */
+          try {
+            var levels = hls.levels || [];
+            if (levels.length) {
+              var max = 0;
+              for (var i = 0; i < levels.length; i++) if ((levels[i].height || 0) > max) max = levels[i].height;
+              $("#pqual").textContent = max ? max + "p" : src.label;
+            }
+          } catch (e) {}
+          begin();
+        });
+        hls.on(Hls.Events.ERROR, function (e, data) {
+          if (data && data.fatal) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) { try { hls.startLoad(); return; } catch (x) {} }
+            streamFail("That server dropped the stream.");
+          }
+        });
+        hls.loadSource(src.url);
+        hls.attachMedia(vd);
+      } else {
+        vd.src = src.url;
+        begin();
+      }
+    }
+
+    function begin() {
+      if (resume > 5) { try { vd.currentTime = resume; } catch (e) {} }
+      vd.play().then(function () {
+        $("#spin").style.display = "none";
+        addSubs(src.subs);
+        startTicker();
+      }).catch(function () {
+        $("#spin").style.display = "none";
+        showPUI();
+      });
+    }
+
+    attach();
+  }
+
+  function addSubs(subs) {
+    $$("track", vd).forEach(function (t) { t.remove(); });
+    if (S.subs !== "on" || !subs || !subs.length) return;
+    var pick = subs.filter(function (s) { return /en/i.test(s.lang || s.language || ""); })[0] || subs[0];
+    if (!pick || !pick.url) return;
+    var tr = document.createElement("track");
+    tr.kind = "subtitles";
+    tr.label = "English";
+    tr.srclang = "en";
+    tr.src = pick.url;
+    tr.default = true;
+    vd.appendChild(tr);
+    setTimeout(function () { try { vd.textTracks[0].mode = "showing"; } catch (e) {} }, 900);
+  }
+
+  function startTicker() {
+    clearInterval(tickT);
+    tickT = setInterval(function () {
+      if (!$("#player").classList.contains("on")) return;
+      var d = vd.duration || 0;
+      $("#pcur").textContent = fmt(vd.currentTime);
+      $("#pdur").textContent = d ? fmt(d) : "--:--";
+      $("#pbar").style.width = d ? (vd.currentTime / d * 100) + "%" : "0%";
+      if (pep && d) setProg(pitem.id, pep.s, pep.n, vd.currentTime, d);
+    }, 1000);
+  }
+
+  vd.addEventListener("playing", function () { $("#spin").style.display = "none"; });
+  vd.addEventListener("waiting", function () { $("#spin").style.display = "grid"; });
+  vd.addEventListener("pause", function () { showPUI(); });
+  vd.addEventListener("error", function () {
+    if (vd.error && vd.error.code >= 2) streamFail("This server refused the stream.");
+  });
+  vd.addEventListener("ended", function () {
+    if (pep) setProg(pitem.id, pep.s, pep.n, vd.duration, vd.duration);
+    if (S.autoplay && pep) {
+      playEpisode(pitem, { s: pep.s, n: pep.n + 1 });
+    } else {
+      closePlayer();
+    }
+  });
+  vd.addEventListener("click", function () { togglePlay(); });
+
+  /* =========================================================
+     BOOT
+     ========================================================= */
+  function boot() {
+    if (DEBUG) $("#dbg").style.display = "block";
+    wireTabs();
+    kickCursor();
+    go("home", { push: true });
+    stack = ["home"];
+    startAutoRotate();
+    setTimeout(function () {
+      $("#boot").classList.add("gone");
+      $("#tv").classList.add("on");
+      if (TV_BROWSER) {
+        setTimeout(function () {
+          toast("Remote: 2 4 6 8 to move · 5 to select · Back to return");
+        }, 900);
+      }
+      setTimeout(function () {
+        var first = $(".btn.pri.f") || $(".card.f");
+        if (first) setFocus(first, false);
+      }, 300);
+    }, 700);
+  }
+
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
