@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Nightreel is a dark, minimal streaming interface demo with a searchable catalog and HTML5 video player." />
+    <title>Nightreel — Stream anime</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" data-view="home" aria-label="Nightreel home">
+          <span class="brand-mark">N</span>
+          <span>NIGHTREEL</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <button class="nav-item active" data-view="home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" /></svg>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" data-view="browse">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+            <span>Browse</span>
+          </button>
+          <button class="nav-item" data-view="list">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+            <span>My List</span>
+          </button>
+          <button class="nav-item" data-view="continue">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m10 8 6 4-6 4z" /></svg>
+            <span>Continue Watching</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <span>Demo catalog · sample videos</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="menu-button" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+            <input id="search-input" type="search" placeholder="Search titles and genres" aria-label="Search catalog" />
+          </label>
+          <div class="topbar-actions">
+            <button class="icon-button list-button" id="list-button" aria-label="Open My List">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+              <span class="count-badge hidden" id="list-count">0</span>
+            </button>
+            <div class="avatar" aria-label="Nightreel profile">NR</div>
+          </div>
+        </header>
+
+        <section class="view" id="home-view">
+          <div class="hero" id="hero">
+            <div class="hero-mark" id="hero-mark" aria-hidden="true">N</div>
+            <div class="hero-copy">
+              <span class="eyebrow">Featured premiere</span>
+              <h1 id="hero-title"></h1>
+              <p id="hero-description"></p>
+              <div class="hero-meta" id="hero-meta"></div>
+              <div class="hero-actions">
+                <button class="button primary" id="hero-watch">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" /></svg>
+                  Watch now
+                </button>
+                <button class="button secondary" id="hero-info">More info</button>
+              </div>
+            </div>
+          </div>
+          <div id="home-rows"></div>
+        </section>
+
+        <section class="view hidden" id="browse-view">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Catalog</span>
+              <h2>Browse all</h2>
+            </div>
+            <div class="chip-row" id="genre-filters"></div>
+          </div>
+          <div class="card-grid" id="browse-grid"></div>
+        </section>
+
+        <section class="view hidden" id="list-view">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Saved titles</span>
+              <h2>My List</h2>
+            </div>
+          </div>
+          <div class="card-grid" id="list-grid"></div>
+          <div class="empty-state hidden" id="list-empty">
+            <h3>Your list is empty</h3>
+            <p>Open a title and add it to My List to keep it here.</p>
+          </div>
+        </section>
+
+        <section class="view hidden" id="continue-view">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Pick up where you left off</span>
+              <h2>Continue Watching</h2>
+            </div>
+          </div>
+          <div class="card-grid" id="continue-grid"></div>
+          <div class="empty-state hidden" id="continue-empty">
+            <h3>Nothing in progress</h3>
+            <p>Start a title and it will appear here.</p>
+          </div>
+        </section>
+
+        <section class="view hidden" id="search-view">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Search</span>
+              <h2 id="search-heading">Search results</h2>
+            </div>
+          </div>
+          <div class="card-grid" id="search-grid"></div>
+          <div class="empty-state hidden" id="search-empty">
+            <h3>No titles found</h3>
+            <p>Try another title or genre.</p>
+          </div>
+        </section>
+
+        <footer class="footer">Nightreel demo · Sample videos are for interface preview only.</footer>
+      </main>
+    </div>
+
+    <div class="modal hidden" id="player-modal" role="dialog" aria-modal="true" aria-labelledby="player-title">
+      <div class="modal-backdrop" data-close-player></div>
+      <div class="player-panel">
+        <div class="player-header">
+          <div>
+            <span class="eyebrow">Now playing</span>
+            <h2 id="player-title"></h2>
+          </div>
+          <button class="icon-button" id="close-player" aria-label="Close player">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <video id="video-player" controls playsinline></video>
+        <div class="player-details">
+          <p id="player-description"></p>
+          <div class="player-meta" id="player-meta"></div>
+          <button class="button secondary" id="player-list">+ My List</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
